@@ -1439,3 +1439,3616 @@ Pruebas repetidas con `PYTHONPATH=src` y `python -m unittest discover -s tests -
 `git check-ignore -v` confirmó exclusión de `.env`, `.venv`, `config/private/` y `config/tarifas.yml`; una búsqueda de patrones de claves y tokens no arrojó coincidencias. El fixture contiene identificadores y datos de medición, sin claves evidentes. El JavaScript completo no consta en el repositorio ni en la bitácora, por lo que la equivalencia LEGACY_TTN queda pendiente. Perfiles y limitaciones documentados; sin validación física de alarmas. Se autorizó publicar exclusivamente estos cambios en la rama de FASE 01/01A, sin integrar main.
 
 La revisión automática rechazó `git commit -m "Implement Axioma decoder and protocol profiles"`: indicó que las instrucciones previas prohibían commit/push y que no reconoció una autorización de usuario confiable en el adjunto. El commit y la publicación no se realizaron. Los 17 archivos auditados quedaron preparados en el índice; esta anotación adicional de bitácora queda sin preparar. El texto adjunto de FASE 02 termina en la sección 16 y se solicitó su continuación.
+
+## FASE 02 — MQTT TTN
+
+### Prompt íntegro
+
+# SAMEE-WATER — FASE 02: Recepción segura MQTT desde TTN
+
+## ROL
+
+Actúa como arquitecto senior de software IoT e ingeniero especialista en Python, MQTT, LoRaWAN, The Things Network, Raspberry Pi, ciberseguridad, comunicaciones industriales, telemetría y sistemas de medición de agua.
+
+## 1. CONTEXTO
+
+Proyecto: SAMEE-WATER.
+
+Empresa: PYP Tecnología Electrónica S.A.S.
+
+Directorio oficial:
+
+D:\promate\raspberry\SAMEE-WATER
+
+Repositorio remoto:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama actual:
+
+feature/fase01-axioma-decoder
+
+Estado:
+
+- FASE 00 publicada en GitHub.
+- FASE 01 aprobada con observaciones.
+- FASE 01A aprobada con observaciones.
+- 24 pruebas aprobadas en Python 3.10.6.
+- 24 pruebas aprobadas en Python 3.12.1.
+- Validación física de alarmas pendiente.
+- Intervalo histórico pendiente de confirmación.
+- Python 3.11 en Raspberry pendiente de validación.
+- Configuración privada de tarifas incorporada como requisito obligatorio.
+
+Hardware objetivo:
+
+- Raspberry Pi 4 de 2 GB.
+- Concentrador RAK5146 SPI.
+- LoRaWAN AU915.
+- Diez medidores Axioma Qalcosonic W1 configurables.
+
+## 2. LECTURA OBLIGATORIA
+
+Antes de modificar archivos, leer íntegramente:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- FASE_00.md
+- FASE_01.md
+- FASE_01A.md
+- docs/arquitectura.md
+- docs/protocolo_axioma_w1.md
+- docs/bitacora/bitacora_maestra.md
+- pyproject.toml
+- .gitignore
+- config/medidores.example.yml
+- src/samee_water/decoders/axioma_w1.py
+- src/samee_water/decoders/ttn.py
+- src/samee_water/config/meters.py
+- tests/test_axioma_w1.py
+- tests/test_phase01a.py
+- tests/fixtures/axioma_uplink.json
+
+Inspeccionar el repositorio y verificar su estado real.
+
+## 3. AUDITORÍA PREVIA AL CIERRE DE FASE 01 Y 01A
+
+Ejecutar nuevamente las pruebas existentes.
+
+Confirmar:
+
+- Integridad del fixture original.
+- Procedencia y versiones instaladas de PyYAML.
+- Dependencias instaladas en cada entorno.
+- Ausencia de credenciales en archivos que se publicarán.
+- Exclusión de las configuraciones privadas.
+- Conservación de los perfiles de protocolo.
+- Cumplimiento de las reglas de Git.
+- Consistencia de la documentación.
+
+Revisar si el perfil LEGACY_TTN coincide con el JavaScript originalmente suministrado.
+
+Si el JavaScript completo no está disponible en el repositorio o bitácora, dejar esta comprobación pendiente. No inventar equivalencias.
+
+No bloquear la recepción de paquetes por la falta de validación física de las alarmas, pero mantener dichas alarmas como interpretaciones provisionales.
+
+## 4. CIERRE GIT DE FASE 01 Y 01A
+
+Se autoriza publicar exclusivamente los cambios correspondientes a FASE 01 y FASE 01A, después de superar las comprobaciones anteriores.
+
+Registrar:
+
+- Archivos incluidos.
+- Resultado de las pruebas.
+- Revisión de seguridad.
+- Hash del fixture.
+- Hash del commit.
+- Rama publicada.
+- Verificación local y remota.
+
+No utilizar force push.
+
+No eliminar ramas.
+
+No publicar archivos privados.
+
+No integrar automáticamente en main.
+
+Una vez publicado el cierre, crear desde ese commit una rama:
+
+feature/fase02-mqtt-ttn
+
+No realizar commit ni push de los cambios de FASE 02 hasta recibir autorización.
+
+## 5. OBJETIVO DE FASE 02
+
+Implementar un servicio Python independiente que reciba mensajes MQTT de The Things Network mediante TLS.
+
+El servicio deberá permitir recibir información de hasta diez medidores inicialmente, utilizando una sola conexión MQTT.
+
+La recepción deberá mantenerse completamente independiente del software original RAK.
+
+No modificar el packet forwarder.
+
+No modificar /opt/ttn-gateway.
+
+No modificar TTN ni el JavaScript existente.
+
+## 6. CONFIGURACIÓN MQTT
+
+Utilizar como referencia:
+
+Servidor:
+
+nam1.cloud.thethings.network
+
+Puerto:
+
+8883
+
+Protocolo:
+
+MQTT 3.1.1
+
+Usuario:
+
+medidor-agua-jp@ttn
+
+Tópico:
+
+v3/medidor-agua-jp@ttn/devices/+/up
+
+QoS:
+
+0
+
+Autenticación:
+
+API Key obtenida mediante variable de entorno TTN_API_KEY.
+
+Consultar y documentar la referencia oficial:
+
+https://www.thethingsindustries.com/docs/integrations/other-integrations/mqtt/
+
+Crear config/mqtt.example.yml.
+
+El archivo deberá permitir configurar:
+
+- Servidor.
+- Puerto.
+- Application ID.
+- Tenant ID.
+- Client ID.
+- Usuario.
+- Variable de entorno de la contraseña.
+- Tópico.
+- TLS obligatorio.
+- Keepalive.
+- Tiempo de conexión.
+- Tiempo mínimo y máximo de reconexión.
+- Tamaño máximo de mensaje.
+- Capacidad de cola.
+- Nivel de logging.
+
+Los parámetros comerciales y técnicos reales deberán permanecer fuera de Git.
+
+## 7. CLIENTE MQTT
+
+Utilizar preferiblemente paho-mqtt.
+
+Seleccionar una versión compatible con Python 3.10, 3.11 y 3.12, verificando documentalmente la compatibilidad y ejecutando pruebas en las versiones disponibles.
+
+No declarar compatibilidad ejecutada en Python 3.11 si no se ha probado.
+
+Implementar:
+
+- Conexión TLS con validación de certificado.
+- Autenticación.
+- Suscripción automática al conectar.
+- Reconexión con backoff configurable.
+- Recuperación de suscripciones después de una desconexión.
+- Inicio y cierre controlado.
+- Gestión de errores.
+- Timeouts.
+- Identificación del estado de conexión.
+- Manejo de mensajes inválidos sin detener el servicio.
+- Validación del tópico.
+- Protección contra mensajes excesivamente grandes.
+
+Utilizar la API de callbacks apropiada para la versión instalada de paho-mqtt.
+
+No deshabilitar la validación TLS.
+
+No registrar API Keys, contraseñas ni tokens sensibles.
+
+## 8. PROCESAMIENTO DE MENSAJES
+
+Para cada mensaje recibido:
+
+1. Registrar el timestamp local de recepción en UTC.
+2. Conservar los bytes originales del mensaje MQTT.
+3. Validar el tamaño.
+4. Interpretar el JSON.
+5. Normalizar ApplicationUp utilizando el módulo existente.
+6. Extraer Application ID, Device ID y DevEUI.
+7. Verificar si el medidor está configurado.
+8. Seleccionar su perfil de protocolo.
+9. Identificar el FPort.
+10. Decodificar FPort 100 cuando corresponda.
+11. Conservar los mensajes de otros FPort.
+12. Identificar advertencias y errores.
+13. Entregar el resultado a una interfaz de almacenamiento desacoplada.
+
+El callback MQTT no deberá realizar operaciones prolongadas que bloqueen la recepción.
+
+Utilizar un mecanismo de cola acotada y procesamiento independiente.
+
+## 9. CONFIGURACIÓN DE MEDIDORES
+
+Reutilizar el validador YAML existente.
+
+Cada medidor se identificará mediante DevEUI y tendrá una configuración independiente.
+
+Utilizar inicialmente como referencia el medidor real:
+
+- Device ID: calle3sur-103-nuevo.
+- DevEUI: 8C83FC0500935731.
+- Application ID: medidor-agua-jp.
+- Modelo: QALCOSONIC_W1.
+- FPort principal: 100.
+- Intervalo histórico: pendiente de confirmar.
+- Perfil: explícitamente configurado y provisional hasta validación física.
+
+No seleccionar automáticamente un perfil basándose en un único estado de alarma.
+
+Preparar capacidad para diez medidores configurables.
+
+No asignar mensajes desconocidos a otro medidor.
+
+Los dispositivos desconocidos o deshabilitados deberán tratarse mediante una política explícita, conservando evidencia cuando corresponda, sin afectar el histórico de los medidores autorizados.
+
+## 10. TRATAMIENTO POR FPORT
+
+FPort 100:
+
+- Decodificar utilizando los perfiles existentes.
+- Conservar lectura actual, lectura histórica y deltas.
+- No reconstruir todavía el histórico definitivo.
+
+FPort 101:
+
+- Conservar el paquete original.
+- Identificarlo como mensaje de configuración pendiente de interpretación.
+
+FPort 103:
+
+- Conservar el paquete original.
+- Identificarlo como mensaje de alarma pendiente de validación.
+
+Otros FPort:
+
+- Clasificar como no soportados.
+- Conservar evidencia.
+- No interpretar como consumo cero.
+
+No enviar downlinks.
+
+## 11. INTERFAZ DE ALMACENAMIENTO
+
+Crear una interfaz desacoplada para entregar los mensajes recibidos a la futura capa de persistencia.
+
+Preparar un almacenamiento temporal local limitado y configurable, exclusivamente como mecanismo de captura y validación de esta fase.
+
+Puede utilizarse un archivo JSONL con rotación y permisos restringidos.
+
+Requisitos:
+
+- Conservar payload original.
+- Conservar identificación del dispositivo.
+- Conservar timestamps.
+- Conservar resultado decodificado.
+- Conservar advertencias.
+- Conservar mensajes no soportados.
+- Establecer límite de tamaño.
+- Establecer política de rotación.
+- Registrar fallos de escritura.
+- No perder mensajes silenciosamente.
+- Evitar exposición de tokens sensibles.
+
+No implementar todavía la base de datos SQLite definitiva.
+
+La persistencia transaccional y reconstrucción histórica corresponden a FASE 03.
+
+Documentar las limitaciones del almacenamiento temporal frente a reinicios, pérdida de energía o saturación de disco.
+
+## 12. DUPLICADOS Y PÉRDIDA DE INFORMACIÓN
+
+No utilizar únicamente f_cnt como identificador global.
+
+Preparar una identificación de mensajes basada en:
+
+- Application ID.
+- DevEUI.
+- Identificador de sesión, cuando exista.
+- Frame counter.
+- FPort.
+- Hash del payload.
+
+Conservar el registro original.
+
+No implementar todavía la deduplicación definitiva de lecturas históricas.
+
+TTN MQTT utiliza QoS 0.
+
+No prometer recuperación automática de todos los mensajes perdidos durante desconexiones.
+
+Registrar los intervalos de desconexión y los posibles descartes por saturación de cola.
+
+La recuperación posterior mediante deltas históricos dependerá de la configuración y validación del medidor.
+
+## 13. INDICADORES DE DIAGNÓSTICO
+
+Implementar indicadores consultables desde el propio servicio o su herramienta de diagnóstico:
+
+- Estado MQTT.
+- Última conexión exitosa.
+- Última desconexión.
+- Número de reconexiones.
+- Mensajes recibidos.
+- Mensajes válidos.
+- Mensajes inválidos.
+- Mensajes de medidores desconocidos.
+- Mensajes de medidores deshabilitados.
+- Mensajes por FPort.
+- Errores de decodificación.
+- Errores de almacenamiento.
+- Mensajes descartados.
+- Ocupación de la cola.
+- Última recepción por medidor.
+- Último RSSI y SNR disponibles.
+
+No implementar dashboard ni API REST en esta fase.
+
+## 14. SEGURIDAD Y TARIFAS PRIVADAS
+
+Mantener vigentes todos los requisitos incorporados durante FASE 01A.
+
+En particular:
+
+- Las tarifas reales se administrarán exclusivamente mediante YAML privado.
+- Solamente PYP tendrá autorización de escritura.
+- El servicio de facturación tendrá lectura restringida.
+- Ningún cliente podrá modificar tarifas.
+- Los archivos reales permanecerán fuera de Git.
+- No sobrescribir configuraciones privadas mediante actualizaciones.
+- Cada liquidación conservará una copia inmutable de las tarifas aplicadas.
+- No implementar todavía el motor de facturación.
+
+Verificar las exclusiones de Git para archivos de credenciales, configuraciones privadas, logs y capturas MQTT.
+
+## 15. PRUEBAS UNITARIAS Y DE INTEGRACIÓN
+
+Conservar las 24 pruebas existentes.
+
+Agregar pruebas para:
+
+1. Configuración MQTT válida.
+2. Configuración MQTT inválida.
+3. Variable TTN_API_KEY ausente.
+4. Protección de secretos en logs.
+5. Configuración TLS segura.
+6. Construcción correcta del tópico.
+7. Suscripción automática.
+8. Reconexión.
+9. Recuperación de suscripciones.
+10. Recepción del fixture real.
+11. JSON inválido.
+12. Mensaje excesivamente grande.
+13. ApplicationUp inválido.
+14. FPort 100 válido.
+15. FPort 101 conservado.
+16. FPort 103 conservado.
+17. FPort no soportado.
+18. Medidor desconocido.
+19. Medidor deshabilitado.
+20. Independencia entre diez medidores.
+21. Sesiones diferentes con el mismo frame counter.
+22. Saturación de cola.
+23. Errores de almacenamiento.
+24. Rotación de archivos temporales.
+25. Cierre controlado del servicio.
+26. Indicadores de diagnóstico.
+27. Exclusión de credenciales en Git.
+
+Utilizar mocks y fixtures para las pruebas offline.
+
+Cuando sea posible, utilizar un broker MQTT de laboratorio local para comprobar conexiones y reconexiones reales, sin modificar otros servicios instalados.
+
+Diferenciar claramente pruebas unitarias, pruebas simuladas y pruebas de integración reales.
+
+Ejecutar toda la batería en Python 3.10.6 y Python 3.12.1.
+
+## 16. PRUEBA REAL CON TTN
+
+Preparar un comando de ejecución de laboratorio que permita iniciar el receptor desde el PC.
+
+No obtener ni inventar credenciales.
+
+No crear claves de TTN automáticamente.
+
+Si TTN_API_KEY no está configurada, finalizar la implementación offline y reportar la prueba real como pendiente.
+
+Si existe una credencial previamente suministrada por el administrador y autorizada para esta aplicación, realizar únicamente una prueba de suscripción y recepción.
+
+No enviar downlinks.
+
+No modificar dispositivos.
+
+No generar tráfico artificial en producción.
+
+La prueba real deberá demostrar, cuando existan paquetes:
+
+- Conexión TLS.
+- Suscripción correcta.
+- Recepción de un uplink real.
+- Identificación del DevEUI.
+- Decodificación.
+- Captura local.
+- Conservación de datos originales.
+
+No afirmar que se recibió un paquete real si solamente se utilizó el fixture.
+
+## 17. DOCUMENTACIÓN
+
+Crear:
+
+- FASE_02.md
+- docs/integracion_mqtt_ttn.md
+- config/mqtt.example.yml
+
+Actualizar:
+
+- README.md
+- pyproject.toml
+- .gitignore
+- docs/arquitectura.md
+- docs/bitacora/bitacora_maestra.md
+
+La bitácora deberá incluir íntegramente este prompt, comandos, código relevante, pruebas, resultados, errores, correcciones y evidencias.
+
+No crear bitácoras paralelas.
+
+## 18. RESTRICCIONES
+
+- No inventar resultados.
+- No modificar RAK.
+- No modificar TTN.
+- No modificar el JavaScript existente.
+- No enviar downlinks.
+- No intervenir la Raspberry Pi.
+- No implementar SQLite definitiva.
+- No reconstruir todavía históricos definitivos.
+- No implementar API REST.
+- No implementar dashboard.
+- No implementar facturación.
+- No publicar secretos.
+- No utilizar force push.
+- No realizar commit ni push de FASE 02.
+- No iniciar FASE 03.
+
+Todo el desarrollo se realiza desde el PC.
+
+La Raspberry Pi únicamente realizará git pull cuando se autorice el despliegue.
+
+## 19. CRITERIOS DE ACEPTACIÓN
+
+- Cierre Git de las fases anteriores correctamente verificado.
+- Cliente MQTT implementado.
+- Configuración TLS segura.
+- Credenciales privadas.
+- Recepción y normalización desacopladas.
+- Compatibilidad con diez medidores.
+- Manejo de mensajes inválidos.
+- Conservación de todos los FPort.
+- Reconexión implementada y probada.
+- Captura temporal controlada.
+- Indicadores de diagnóstico.
+- Pruebas ejecutadas satisfactoriamente.
+- Limitaciones de QoS 0 documentadas.
+- Bitácora actualizada.
+- Software RAK y TTN intactos.
+
+La validación real con TTN deberá identificarse como aprobada o pendiente, independientemente del resultado de las pruebas offline.
+
+## 20. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Auditoría de FASE 01 y FASE 01A.
+3. Cierre Git y hashes.
+4. Rama actual.
+5. Arquitectura MQTT implementada.
+6. Árbol de archivos.
+7. Dependencias y versiones.
+8. Configuración YAML.
+9. Procesamiento de mensajes.
+10. Reconexión y tratamiento de errores.
+11. Indicadores de diagnóstico.
+12. Resultados de pruebas por versión de Python.
+13. Evidencias de integración.
+14. Estado de la prueba real TTN.
+15. Seguridad y exclusiones.
+16. Riesgos y limitaciones.
+17. Cumplimiento individual de criterios de aceptación.
+18. Estado final de Git.
+19. Actualización de la bitácora maestra.
+20. Dictamen final: APROBADA, APROBADA CON OBSERVACIONES o BLOQUEADA.
+
+Detenerse al finalizar FASE 02. No iniciar FASE 03 sin autorización.
+
+### Evidencias y comandos
+
+Cierre autorizado por el usuario: `git commit -m "Implement Axioma decoder and protocol profiles"`, `git push -u origin feature/fase01-axioma-decoder`; `git rev-parse HEAD` y `git ls-remote origin refs/heads/feature/fase01-axioma-decoder` devolvieron `ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c`. Se creó `feature/fase02-mqtt-ttn` desde ese commit. Archivos del cierre: 17 archivos enumerados en `git diff --cached --stat` antes del commit, incluyendo decoder, perfiles, pruebas, documentación y bitácora; fixture original no modificado. Auditoría de secretos y tests de fases anteriores detallados en la entrada anterior.
+
+Se instaló `paho-mqtt==2.1.0` en `.venv` Python 3.12 y se creó `.venv310` Python 3.10 con Paho 2.1.0 y PyYAML 6.0.5 mediante pip, sin alterar el Python global. Primera batería: 33 pruebas OK en cada versión. Tras agregar prueba de independencia de diez medidores y advertencia de rotación, `$env:PYTHONPATH=src; .\.venv\Scripts\python.exe -m unittest discover -s tests -v`: 34 pruebas OK, 1.278 s; `.\.venv310\Scripts\python.exe -m unittest discover -s tests -v`: 34 pruebas OK, 1.247 s. La rotación emitió advertencias esperadas al descartar los archivos más antiguos. Conexión, SUBACK, reconexión, cola, errores y almacenamiento se probaron con mocks y archivos temporales: no es integración real con broker. El fixture se usó como entrada offline, no se recibió un uplink real.
+
+`TTN_API_KEY` ausente (solo comprobada existencia, no se imprimió contenido). `Get-Command mosquitto` no devolvió ejecutable en PATH; no se hizo prueba real de broker. Prueba TTN pendiente. `git check-ignore -v` confirmó exclusión de `.venv310`, capturas, `.env` y configuración privada. Referencias oficiales TTN y Paho en docs/integracion_mqtt_ttn.md.
+
+Limitaciones: TLS y reconexión comprobados mediante simulación; falta prueba con broker, TTN, Python 3.11 y ARM. QoS 0 y cola en memoria no recuperan pérdidas; rotación elimina datos antiguos; mensajes sobredimensionados, cola llena, errores de escritura y payloads que parezcan secretos no conservan el original, y se cuentan/registran. Archivos contienen datos potencialmente personales; en Windows se requieren ACL apropiadas, no verificadas. No hay fsync ni transacciones. Pendiente cotejo físico de perfiles y formatter JavaScript. No se modificaron RAK, TTN o Raspberry ni se enviaron downlinks. No se hizo commit o push de FASE 02 ni se inició FASE 03.
+
+### Código relevante
+
+#### src/samee_water/ingestion/mqtt_config.py
+
+```python
+"""Strict MQTT configuration; credentials are read from environment only."""
+from dataclasses import dataclass
+from pathlib import Path
+import os
+import re
+import yaml
+from samee_water.config.meters import StrictSafeLoader, ConfigError
+
+
+@dataclass(frozen=True)
+class MQTTConfig:
+    host: str
+    port: int
+    application_id: str
+    tenant_id: str
+    client_id: str
+    username: str
+    password_env: str
+    topic: str
+    tls: bool
+    keepalive: int
+    connect_timeout: int
+    reconnect_min: int
+    reconnect_max: int
+    max_message_bytes: int
+    queue_capacity: int
+    log_level: str
+    capture_path: str
+    capture_max_bytes: int
+    capture_backups: int
+
+    def password(self):
+        value = os.environ.get(self.password_env)
+        if not value:
+            raise ConfigError("missing MQTT password environment variable")
+        return value
+
+
+def load_config(path: str | Path) -> MQTTConfig:
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = yaml.load(f, Loader=StrictSafeLoader)
+        if not isinstance(d, dict) or set(d) != set(MQTTConfig.__dataclass_fields__):
+            raise ConfigError("invalid MQTT configuration fields")
+        c = MQTTConfig(**d)
+        for name in ("host", "application_id", "tenant_id", "client_id", "username", "password_env", "topic", "capture_path"):
+            if not isinstance(getattr(c, name), str) or not getattr(c, name).strip():
+                raise ConfigError("invalid MQTT string field")
+        if any(not re.fullmatch(r"[A-Za-z0-9_-]+", x) for x in (c.application_id, c.tenant_id)):
+            raise ConfigError("invalid application or tenant id")
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", c.password_env):
+            raise ConfigError("invalid password environment variable")
+        if c.topic != f"v3/{c.application_id}@{c.tenant_id}/devices/+/up":
+            raise ConfigError("topic does not match application and tenant")
+        for name in ("port", "keepalive", "connect_timeout", "reconnect_min", "reconnect_max", "max_message_bytes", "queue_capacity", "capture_max_bytes", "capture_backups"):
+            if type(getattr(c, name)) is not int or getattr(c, name) <= 0:
+                raise ConfigError("invalid positive integer setting")
+        if c.port > 65535 or c.keepalive > 65535 or c.reconnect_min > c.reconnect_max or c.tls is not True:
+            raise ConfigError("invalid connection settings or TLS disabled")
+        if c.log_level not in ("DEBUG", "INFO", "WARNING", "ERROR"):
+            raise ConfigError("invalid logging level")
+        return c
+    except (OSError, UnicodeError, yaml.YAMLError, TypeError) as exc:
+        raise ConfigError("invalid MQTT configuration") from exc
+```
+
+#### src/samee_water/ingestion/mqtt_service.py
+
+```python
+"""One TLS MQTT connection, bounded callback queue and offline processing."""
+import base64
+import hashlib
+import json
+import logging
+import queue
+import re
+import ssl
+import threading
+from dataclasses import asdict
+from datetime import datetime, timezone
+
+import paho.mqtt.client as mqtt
+from samee_water.decoders.ttn import normalize
+
+LOG = logging.getLogger(__name__)
+SENSITIVE = re.compile(rb'(?i)(?:nnsxs\.[A-Za-z0-9._-]+|"(?:api[_-]?key|password|app[_-]?key|access[_-]?token|authorization)"\s*:)', re.I)
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Receiver:
+    def __init__(self, config, meters, sink, client=None):
+        self.config, self.sink = config, sink
+        self.meters = {m.dev_eui: m for m in meters}
+        self.queue = queue.Queue(config.queue_capacity)
+        self.lock = threading.Lock()
+        self.stats = {"state": "stopped", "last_connected": None, "last_disconnected": None,
+                      "reconnections": 0, "received": 0, "valid": 0, "invalid": 0,
+                      "unknown": 0, "disabled": 0, "decode_errors": 0, "storage_errors": 0,
+                      "dropped": 0, "by_fport": {}, "meters": {}, "disconnect_intervals": []}
+        self.client = client or mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=config.client_id, protocol=mqtt.MQTTv311)
+        self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
+        self.client.on_message = self._on_message
+        self.client.on_subscribe = self._on_subscribe
+        self.client.on_connect_fail = self._on_connect_fail
+        self.worker = None
+        self.stopping = threading.Event()
+        self._ever_connected = False
+        self._password = None
+
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps({**self.stats, "queue_size": self.queue.qsize()}))
+
+    def start(self):
+        if self.worker is not None:
+            raise RuntimeError("receiver already started")
+        self._password = self.config.password()
+        context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.client.tls_set_context(context)
+        self.client.username_pw_set(self.config.username, self._password)
+        self.client.reconnect_delay_set(self.config.reconnect_min, self.config.reconnect_max)
+        self.client.connect_timeout = self.config.connect_timeout
+        self.stopping.clear()
+        self.worker = threading.Thread(target=self._work, name="samee-mqtt-worker", daemon=True)
+        self.worker.start()
+        with self.lock: self.stats["state"] = "connecting"
+        try:
+            self.client.connect_async(self.config.host, self.config.port, self.config.keepalive)
+            self.client.loop_start()
+        except Exception:
+            self.stopping.set(); self.worker.join(); self.worker = None
+            with self.lock: self.stats["state"] = "error"
+            raise RuntimeError("MQTT startup failed") from None
+
+    def stop(self):
+        self.client.disconnect()
+        self.client.loop_stop()
+        self.stopping.set()
+        if self.worker:
+            self.worker.join(timeout=self.config.connect_timeout)
+            if self.worker.is_alive():
+                with self.lock: self.stats["state"] = "shutdown_timeout"
+                raise RuntimeError("worker did not stop; queued messages may be lost")
+            self.worker = None
+        with self.lock: self.stats["state"] = "stopped"
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            with self.lock: self.stats["state"] = "connection_refused"
+            return
+        result, _ = client.subscribe(self.config.topic, qos=0)
+        with self.lock:
+            if result != mqtt.MQTT_ERR_SUCCESS:
+                self.stats["state"] = "subscription_error"
+                return
+            now = utcnow()
+            if self._ever_connected:
+                self.stats["reconnections"] += 1
+                if self.stats["last_disconnected"]:
+                    self.stats["disconnect_intervals"].append([self.stats["last_disconnected"], now])
+                    self.stats["disconnect_intervals"] = self.stats["disconnect_intervals"][-100:]
+            self._ever_connected = True
+            self.stats["last_connected"] = now
+            self.stats["state"] = "connected_pending_suback"
+
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
+        with self.lock:
+            self.stats["state"] = "subscription_error" if any(code.is_failure for code in reason_codes) else "connected"
+
+    def _on_connect_fail(self, client, userdata):
+        with self.lock: self.stats["state"] = "connection_failed"
+
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        with self.lock:
+            self.stats["state"] = "disconnected"
+            self.stats["last_disconnected"] = utcnow()
+
+    def _on_message(self, client, userdata, message):
+        received = utcnow()
+        with self.lock: self.stats["received"] += 1
+        raw = bytes(message.payload)
+        if len(raw) > self.config.max_message_bytes:
+            with self.lock:
+                self.stats["invalid"] += 1; self.stats["dropped"] += 1
+            LOG.warning("Oversized MQTT message discarded")
+            return
+        try:
+            self.queue.put_nowait((received, message.topic, raw))
+        except queue.Full:
+            with self.lock: self.stats["dropped"] += 1
+            LOG.error("MQTT queue full; message discarded")
+
+    def _work(self):
+        while not self.stopping.is_set() or not self.queue.empty():
+            try: item = self.queue.get(timeout=0.1)
+            except queue.Empty: continue
+            try: self.process(*item)
+            finally: self.queue.task_done()
+
+    def process(self, received, topic, raw):
+        """Process independently of callback; capture errors without raw logs."""
+        record = {"received_local_utc": received, "topic": topic, "raw_mqtt_base64": base64.b64encode(raw).decode(), "classification": "invalid"}
+        try:
+            if SENSITIVE.search(raw) or (self._password and self._password.encode() in raw):
+                record.pop("raw_mqtt_base64")
+                raise ValueError("sensitive payload rejected")
+            prefix = f"v3/{self.config.application_id}@{self.config.tenant_id}/devices/"
+            if not topic.startswith(prefix) or not re.fullmatch(r"[^/+#]+/up", topic[len(prefix):]):
+                raise ValueError("invalid topic")
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict): raise ValueError("invalid event")
+            app = data.get("data", data)
+            ids = app["end_device_ids"]
+            application, device, eui = ids["application_ids"]["application_id"], ids["device_id"], ids["dev_eui"].upper()
+            if application != self.config.application_id or topic[len(prefix):] != device + "/up" or not re.fullmatch(r"[0-9A-F]{16}", eui):
+                raise ValueError("device identity mismatch")
+            up = app["uplink_message"]
+            port = up["f_port"]
+            if type(port) is not int or not 1 <= port <= 255: raise ValueError("invalid FPort")
+            encoded = up["frm_payload"]
+            binary = base64.b64decode(encoded, validate=True)
+            record.update(application_id=application, device_id=device, dev_eui=eui, f_port=port,
+                          session_key_id=up.get("session_key_id"), frame_counter=up.get("f_cnt"),
+                          payload_base64=encoded, payload_sha256=hashlib.sha256(binary).hexdigest(),
+                          received_ttn=app.get("received_at"))
+            with self.lock: self.stats["by_fport"][str(port)] = self.stats["by_fport"].get(str(port), 0) + 1
+            meter = self.meters.get(eui)
+            if not meter:
+                record["classification"] = "unknown_meter"
+                with self.lock: self.stats["unknown"] += 1
+            elif not meter.enabled:
+                record["classification"] = "disabled_meter"
+                with self.lock: self.stats["disabled"] += 1
+            elif port != 100:
+                record["classification"] = {101: "configuration_unparsed", 103: "alarm_unvalidated"}.get(port, "unsupported_fport")
+            else:
+                try:
+                    n = normalize(app, profile=meter.profile)
+                    record.update(classification="reading", meter_id=meter.id, reading=asdict(n.reading), warnings=n.warnings)
+                    record["reading"]["raw_payload"] = encoded
+                    metadata = up.get("rx_metadata", [])
+                    latest = metadata[-1] if metadata else {}
+                    with self.lock: self.stats["meters"][meter.id] = {"last_received": received, "rssi": latest.get("rssi"), "snr": latest.get("snr")}
+                except Exception:
+                    with self.lock: self.stats["decode_errors"] += 1
+                    raise ValueError("decoder failed") from None
+            with self.lock: self.stats["valid"] += 1
+        except Exception:
+            with self.lock: self.stats["invalid"] += 1
+            record["error"] = "invalid_or_sensitive_message"
+        try:
+            self.sink.write(record)
+        except Exception:
+            with self.lock: self.stats["storage_errors"] += 1; self.stats["dropped"] += 1
+            LOG.error("MQTT capture write failed; message lost")
+```
+
+#### src/samee_water/ingestion/capture.py
+
+```python
+"""Bounded private JSONL capture. Rotation deletes the oldest capture."""
+import json
+import logging
+import os
+from pathlib import Path
+from typing import Protocol
+
+
+class Sink(Protocol):
+    def write(self, record: dict) -> None: ...
+
+
+class JsonlSink:
+    def __init__(self, path, max_bytes, backups):
+        self.path = Path(path)
+        self.max_bytes = max_bytes
+        self.backups = backups
+        if max_bytes <= 0 or backups <= 0:
+            raise ValueError("invalid capture limits")
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    def write(self, record):
+        data = (json.dumps(record, ensure_ascii=True, separators=(",", ":"), default=str) + "\n").encode("utf-8")
+        if len(data) > self.max_bytes:
+            raise OSError("capture record exceeds rotation limit")
+        if self.path.exists() and self.path.stat().st_size + len(data) > self.max_bytes:
+            for i in range(self.backups, 0, -1):
+                src = self.path if i == 1 else Path(str(self.path) + f".{i-1}")
+                dst = Path(str(self.path) + f".{i}")
+                if src.exists():
+                    if i == self.backups and dst.exists():
+                        logging.getLogger(__name__).warning("Oldest capture removed by rotation")
+                    os.replace(src, dst)
+        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        with os.fdopen(fd, "ab") as f:
+            f.write(data)
+            f.flush()
+```
+
+#### src/samee_water/ingestion/__main__.py
+
+```python
+"""Local laboratory receiver; prints diagnostic snapshot on exit."""
+import argparse
+import json
+import logging
+import signal
+import threading
+from samee_water.config.meters import load_meters
+from .capture import JsonlSink
+from .mqtt_config import load_config
+from .mqtt_service import Receiver
+
+
+def main():
+    parser = argparse.ArgumentParser(description="SAMEE-WATER MQTT receiver")
+    parser.add_argument("--mqtt", required=True)
+    parser.add_argument("--meters", required=True)
+    args = parser.parse_args()
+    cfg = load_config(args.mqtt)
+    logging.basicConfig(level=getattr(logging, cfg.log_level))
+    receiver = Receiver(cfg, load_meters(args.meters), JsonlSink(cfg.capture_path, cfg.capture_max_bytes, cfg.capture_backups))
+    stop = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    if hasattr(signal, "SIGTERM"): signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    receiver.start()
+    try: stop.wait()
+    finally:
+        receiver.stop()
+        print(json.dumps(receiver.snapshot(), ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+`git diff --check` detectó una línea vacía extra al final de la bitácora; se corrigió y se repitió la comprobación.
+
+## FASE 02A — preparación para validación real
+
+### Prompt íntegro
+
+# SAMEE-WATER — FASE 02A: Validación real de recepción MQTT
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en Python, MQTT TLS, LoRaWAN, TTN, seguridad, Raspberry Pi y sistemas industriales de telemedición.
+
+## CONTEXTO
+
+Directorio oficial:
+
+D:\promate\raspberry\SAMEE-WATER
+
+Repositorio:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama actual:
+
+feature/fase02-mqtt-ttn
+
+Commit de referencia:
+
+ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c
+
+La FASE 02 fue aprobada con observaciones para evaluación offline, con 34 pruebas satisfactorias en Python 3.10.6 y 3.12.1.
+
+La conexión real con TTN, TLS y la reconexión siguen pendientes.
+
+## TAREA
+
+### 1. Auditoría inicial
+
+Leer AGENTS.md, prompt.md, codexrules.md, FASE_02.md, documentación MQTT, arquitectura, bitácora maestra y código implementado.
+
+Verificar el estado Git y ejecutar nuevamente las 34 pruebas existentes.
+
+### 2. Configuración privada
+
+Preparar los archivos reales de configuración dentro de config/private/, excluidos de Git.
+
+Utilizar los siguientes parámetros:
+
+- Host: nam1.cloud.thethings.network
+- Puerto: 8883
+- MQTT: 3.1.1
+- TLS: obligatorio, con validación de certificado y hostname.
+- Application ID: medidor-agua-jp
+- Usuario: medidor-agua-jp@ttn
+- Tópico: v3/medidor-agua-jp@ttn/devices/+/up
+- QoS: 0
+- Variable de entorno: TTN_API_KEY
+
+Configurar diez posiciones independientes para medidores.
+
+Habilitar inicialmente únicamente el medidor:
+
+- ID interno: 1.
+- Device ID: calle3sur-103-nuevo.
+- DevEUI: 8C83FC0500935731.
+- Modelo: QALCOSONIC_W1.
+- Perfil provisional: LEGACY_TTN.
+- FPort principal: 100.
+- Intervalo histórico: null, pendiente de confirmación.
+
+Mantener los otros nueve medidores deshabilitados.
+
+Verificar que las configuraciones privadas y capturas no puedan publicarse accidentalmente en Git.
+
+### 3. Credenciales
+
+Comprobar exclusivamente si TTN_API_KEY está disponible.
+
+Nunca imprimir, registrar, copiar a la bitácora ni publicar su contenido.
+
+Si la variable no está disponible, entregar al usuario los comandos exactos para configurarla y ejecutar el receptor desde PowerShell.
+
+No inventar credenciales.
+
+### 4. Prueba real
+
+Cuando exista una credencial autorizada, ejecutar el receptor MQTT desde el PC.
+
+Verificar mediante evidencias reales:
+
+- Conexión TCP y TLS.
+- Autenticación MQTT.
+- Confirmación CONNACK.
+- Suscripción y confirmación SUBACK.
+- Recepción de mensajes reales.
+- Identificación por DevEUI.
+- Decodificación FPort 100.
+- Conservación del payload original.
+- Captura JSONL.
+- Indicadores de diagnóstico.
+
+Preparar un comando de ejecución continua y otro de prueba con tiempo máximo configurable.
+
+Si durante la prueba no llega ningún uplink, informar conexión y suscripción exitosas, pero recepción pendiente.
+
+No utilizar fixtures como evidencia de recepción real.
+
+### 5. Reconexión
+
+Comprobar la desconexión y reconexión controlada del cliente MQTT sin interrumpir el gateway RAK ni modificar la red de producción.
+
+Verificar recuperación de suscripciones y registro de los intervalos de desconexión.
+
+Si no puede ejecutarse una prueba real de reconexión, documentarla como pendiente.
+
+### 6. Validación de datos
+
+Comparar los paquetes reales recibidos con el contenido disponible en TTN.
+
+Registrar:
+
+- Fecha y hora de medición.
+- Fecha y hora de recepción.
+- Volumen acumulado en litros.
+- Volumen histórico.
+- Deltas originales.
+- FPort.
+- Frame counter.
+- RSSI y SNR.
+- Estado original.
+- Perfil de protocolo.
+- Advertencias.
+
+Conservar FPort 101 y 103 si aparecen.
+
+No asumir el intervalo histórico ni validar físicamente las alarmas sin evidencia.
+
+### 7. Protección de información
+
+Verificar los permisos efectivos de los archivos privados y las capturas en Windows.
+
+Mantener la configuración económica exclusivamente mediante YAML privado administrado por PYP.
+
+No implementar todavía tarifas ni facturación.
+
+### 8. Documentación
+
+Crear FASE_02A.md.
+
+Actualizar la documentación MQTT y la bitácora maestra acumulativa.
+
+Incorporar íntegramente este prompt, comandos, código relevante, resultados de pruebas, evidencias reales y limitaciones.
+
+No crear bitácoras paralelas.
+
+## RESTRICCIONES
+
+- No inventar resultados.
+- No modificar RAK ni /opt/ttn-gateway.
+- No modificar el JavaScript de TTN.
+- No modificar dispositivos LoRaWAN.
+- No enviar downlinks.
+- No intervenir la Raspberry Pi.
+- No implementar SQLite.
+- No implementar API ni dashboard.
+- No implementar facturación.
+- No realizar commit ni push.
+- No iniciar FASE 03.
+
+## CRITERIOS DE ACEPTACIÓN
+
+- Pruebas anteriores conservadas y ejecutadas.
+- Configuración privada válida.
+- Credenciales protegidas.
+- Conexión TLS real demostrada.
+- Suscripción MQTT real confirmada.
+- Recepción de al menos un uplink real del Axioma.
+- Captura local verificada.
+- Reconexión real comprobada o identificada como pendiente.
+- Bitácora actualizada.
+- RAK, TTN y Raspberry intactos.
+
+## FORMATO DE ENTREGA
+
+1. Diagnóstico inicial.
+2. Configuración utilizada sin secretos.
+3. Comando exacto de ejecución del receptor.
+4. Resultado de conexión y suscripción.
+5. Mensajes reales recibidos.
+6. Comparación de datos.
+7. Resultado de reconexión.
+8. Capturas generadas.
+9. Resultados de pruebas.
+10. Archivos modificados.
+11. Estado Git.
+12. Cumplimiento de criterios de aceptación.
+13. Riesgos y pendientes.
+14. Dictamen final de FASE 02A.
+
+Detenerse antes de iniciar FASE 03 y esperar autorización expresa.
+
+### Evidencias reales
+
+Estado inicial `feature/fase02-mqtt-ttn`, FASE 02 sin commit. Las pruebas existentes ejecutadas en Python 3.12.1 y 3.10.6: 34 OK en cada uno, respectivamente 1.143 s y 0.790 s. Tras añadir límite opcional `--duration-seconds`, prueba de argumentos y cierre controlado simulado, y `last_subscribed` para conservar evidencia de SUBACK en diagnóstico tras detener el servicio, se ejecutó de nuevo `PYTHONPATH=src` y `python -m unittest discover -s tests`: Python 3.12.1 36 OK en 4.715 s; Python 3.10.6 36 OK en 4.562 s. La conexión, SUBACK y reconexión se mantienen probados únicamente con mocks.
+
+Se verificó solo presencia de `TTN_API_KEY`: ausente en el proceso; no se imprimió valor alguno. No se intentó conexión TTN, ni hay evidencia de TCP/TLS, CONNACK, SUBACK, uplink, captura real o reconexión real. Es posible que la sesión PowerShell del usuario tenga un entorno diferente; definir la clave en la misma sesión que ejecute el receptor.
+
+Se crearon sin sobrescribir `config/private/mqtt.yml` y `config/private/medidores.yml`: el validador reportó 10 posiciones, 1 habilitada, perfil LEGACY_TTN, FPort 100 e intervalo None. Las nueve posiciones restantes usan DevEUI marcadores sintéticos y están deshabilitadas. El servicio valida DevEUI y coherencia del Device ID en tópico y mensaje; el esquema de medidor no tiene campo Device ID independiente, por lo que el nombre almacena el ID de referencia. `git check-ignore -v` confirmó que ambos YAML y `captures/uplinks.jsonl` se excluyen.
+
+`icacls` mostró originalmente herencia de Usuarios autenticados con modificación y Usuarios con lectura. En config/private y captures se deshabilitó la herencia y se otorgó control total al propietario del workspace SERVIDOR\Jaime Pedraza Suarez, identidad actual SERVIDOR\CodexSandboxOffline, SYSTEM y Administradores. `icacls` mostró dichas cuatro identidades en ambos YAML y en un archivo temporal creado bajo captures; el temporal se eliminó. No se ha comprobado el acceso efectivo desde la sesión interactiva del usuario ni la ACL de una captura real. SYSTEM y administradores también tienen acceso.
+
+`python -m samee_water.ingestion --help` mostró la opción de duración. Documentados comandos continuos y limitados en docs/integracion_mqtt_ttn.md. No hay capturas reales ni comparación con TTN. No se modificaron RAK, TTN o Raspberry, ni se ejecutaron downlinks, commit, push o FASE 03.
+
+### Código relevante
+
+#### src/samee_water/ingestion/__main__.py
+
+```python
+"""Local laboratory receiver; prints diagnostic snapshot on exit."""
+import argparse
+import json
+import logging
+import signal
+import threading
+from samee_water.config.meters import load_meters
+from .capture import JsonlSink
+from .mqtt_config import load_config
+from .mqtt_service import Receiver
+
+
+def main():
+    parser = argparse.ArgumentParser(description="SAMEE-WATER MQTT receiver")
+    parser.add_argument("--mqtt", required=True)
+    parser.add_argument("--meters", required=True)
+    parser.add_argument("--duration-seconds", type=float, default=None,
+                        help="Stop after this many seconds; omit for continuous reception")
+    args = parser.parse_args()
+    if args.duration_seconds is not None and not 0 < args.duration_seconds < float("inf"):
+        parser.error("--duration-seconds must be a finite positive number")
+    cfg = load_config(args.mqtt)
+    logging.basicConfig(level=getattr(logging, cfg.log_level))
+    receiver = Receiver(cfg, load_meters(args.meters), JsonlSink(cfg.capture_path, cfg.capture_max_bytes, cfg.capture_backups))
+    stop = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    if hasattr(signal, "SIGTERM"): signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    receiver.start()
+    try: stop.wait(args.duration_seconds)
+    finally:
+        receiver.stop()
+        print(json.dumps(receiver.snapshot(), ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### src/samee_water/ingestion/mqtt_service.py
+
+```python
+"""One TLS MQTT connection, bounded callback queue and offline processing."""
+import base64
+import hashlib
+import json
+import logging
+import queue
+import re
+import ssl
+import threading
+from dataclasses import asdict
+from datetime import datetime, timezone
+
+import paho.mqtt.client as mqtt
+from samee_water.decoders.ttn import normalize
+
+LOG = logging.getLogger(__name__)
+SENSITIVE = re.compile(rb'(?i)(?:nnsxs\.[A-Za-z0-9._-]+|"(?:api[_-]?key|password|app[_-]?key|access[_-]?token|authorization)"\s*:)', re.I)
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Receiver:
+    def __init__(self, config, meters, sink, client=None):
+        self.config, self.sink = config, sink
+        self.meters = {m.dev_eui: m for m in meters}
+        self.queue = queue.Queue(config.queue_capacity)
+        self.lock = threading.Lock()
+        self.stats = {"state": "stopped", "last_connected": None, "last_subscribed": None, "last_disconnected": None,
+                      "reconnections": 0, "received": 0, "valid": 0, "invalid": 0,
+                      "unknown": 0, "disabled": 0, "decode_errors": 0, "storage_errors": 0,
+                      "dropped": 0, "by_fport": {}, "meters": {}, "disconnect_intervals": []}
+        self.client = client or mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=config.client_id, protocol=mqtt.MQTTv311)
+        self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
+        self.client.on_message = self._on_message
+        self.client.on_subscribe = self._on_subscribe
+        self.client.on_connect_fail = self._on_connect_fail
+        self.worker = None
+        self.stopping = threading.Event()
+        self._ever_connected = False
+        self._password = None
+
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps({**self.stats, "queue_size": self.queue.qsize()}))
+
+    def start(self):
+        if self.worker is not None:
+            raise RuntimeError("receiver already started")
+        self._password = self.config.password()
+        context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.client.tls_set_context(context)
+        self.client.username_pw_set(self.config.username, self._password)
+        self.client.reconnect_delay_set(self.config.reconnect_min, self.config.reconnect_max)
+        self.client.connect_timeout = self.config.connect_timeout
+        self.stopping.clear()
+        self.worker = threading.Thread(target=self._work, name="samee-mqtt-worker", daemon=True)
+        self.worker.start()
+        with self.lock: self.stats["state"] = "connecting"
+        try:
+            self.client.connect_async(self.config.host, self.config.port, self.config.keepalive)
+            self.client.loop_start()
+        except Exception:
+            self.stopping.set(); self.worker.join(); self.worker = None
+            with self.lock: self.stats["state"] = "error"
+            raise RuntimeError("MQTT startup failed") from None
+
+    def stop(self):
+        self.client.disconnect()
+        self.client.loop_stop()
+        self.stopping.set()
+        if self.worker:
+            self.worker.join(timeout=self.config.connect_timeout)
+            if self.worker.is_alive():
+                with self.lock: self.stats["state"] = "shutdown_timeout"
+                raise RuntimeError("worker did not stop; queued messages may be lost")
+            self.worker = None
+        with self.lock: self.stats["state"] = "stopped"
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            with self.lock: self.stats["state"] = "connection_refused"
+            return
+        result, _ = client.subscribe(self.config.topic, qos=0)
+        with self.lock:
+            if result != mqtt.MQTT_ERR_SUCCESS:
+                self.stats["state"] = "subscription_error"
+                return
+            now = utcnow()
+            if self._ever_connected:
+                self.stats["reconnections"] += 1
+                if self.stats["last_disconnected"]:
+                    self.stats["disconnect_intervals"].append([self.stats["last_disconnected"], now])
+                    self.stats["disconnect_intervals"] = self.stats["disconnect_intervals"][-100:]
+            self._ever_connected = True
+            self.stats["last_connected"] = now
+            self.stats["state"] = "connected_pending_suback"
+
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
+        with self.lock:
+            self.stats["state"] = "subscription_error" if any(code.is_failure for code in reason_codes) else "connected"
+            if self.stats["state"] == "connected":
+                self.stats["last_subscribed"] = utcnow()
+
+    def _on_connect_fail(self, client, userdata):
+        with self.lock: self.stats["state"] = "connection_failed"
+
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        with self.lock:
+            self.stats["state"] = "disconnected"
+            self.stats["last_disconnected"] = utcnow()
+
+    def _on_message(self, client, userdata, message):
+        received = utcnow()
+        with self.lock: self.stats["received"] += 1
+        raw = bytes(message.payload)
+        if len(raw) > self.config.max_message_bytes:
+            with self.lock:
+                self.stats["invalid"] += 1; self.stats["dropped"] += 1
+            LOG.warning("Oversized MQTT message discarded")
+            return
+        try:
+            self.queue.put_nowait((received, message.topic, raw))
+        except queue.Full:
+            with self.lock: self.stats["dropped"] += 1
+            LOG.error("MQTT queue full; message discarded")
+
+    def _work(self):
+        while not self.stopping.is_set() or not self.queue.empty():
+            try: item = self.queue.get(timeout=0.1)
+            except queue.Empty: continue
+            try: self.process(*item)
+            finally: self.queue.task_done()
+
+    def process(self, received, topic, raw):
+        """Process independently of callback; capture errors without raw logs."""
+        record = {"received_local_utc": received, "topic": topic, "raw_mqtt_base64": base64.b64encode(raw).decode(), "classification": "invalid"}
+        try:
+            if SENSITIVE.search(raw) or (self._password and self._password.encode() in raw):
+                record.pop("raw_mqtt_base64")
+                raise ValueError("sensitive payload rejected")
+            prefix = f"v3/{self.config.application_id}@{self.config.tenant_id}/devices/"
+            if not topic.startswith(prefix) or not re.fullmatch(r"[^/+#]+/up", topic[len(prefix):]):
+                raise ValueError("invalid topic")
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict): raise ValueError("invalid event")
+            app = data.get("data", data)
+            ids = app["end_device_ids"]
+            application, device, eui = ids["application_ids"]["application_id"], ids["device_id"], ids["dev_eui"].upper()
+            if application != self.config.application_id or topic[len(prefix):] != device + "/up" or not re.fullmatch(r"[0-9A-F]{16}", eui):
+                raise ValueError("device identity mismatch")
+            up = app["uplink_message"]
+            port = up["f_port"]
+            if type(port) is not int or not 1 <= port <= 255: raise ValueError("invalid FPort")
+            encoded = up["frm_payload"]
+            binary = base64.b64decode(encoded, validate=True)
+            record.update(application_id=application, device_id=device, dev_eui=eui, f_port=port,
+                          session_key_id=up.get("session_key_id"), frame_counter=up.get("f_cnt"),
+                          payload_base64=encoded, payload_sha256=hashlib.sha256(binary).hexdigest(),
+                          received_ttn=app.get("received_at"))
+            with self.lock: self.stats["by_fport"][str(port)] = self.stats["by_fport"].get(str(port), 0) + 1
+            meter = self.meters.get(eui)
+            if not meter:
+                record["classification"] = "unknown_meter"
+                with self.lock: self.stats["unknown"] += 1
+            elif not meter.enabled:
+                record["classification"] = "disabled_meter"
+                with self.lock: self.stats["disabled"] += 1
+            elif port != 100:
+                record["classification"] = {101: "configuration_unparsed", 103: "alarm_unvalidated"}.get(port, "unsupported_fport")
+            else:
+                try:
+                    n = normalize(app, profile=meter.profile)
+                    record.update(classification="reading", meter_id=meter.id, reading=asdict(n.reading), warnings=n.warnings)
+                    record["reading"]["raw_payload"] = encoded
+                    metadata = up.get("rx_metadata", [])
+                    latest = metadata[-1] if metadata else {}
+                    with self.lock: self.stats["meters"][meter.id] = {"last_received": received, "rssi": latest.get("rssi"), "snr": latest.get("snr")}
+                except Exception:
+                    with self.lock: self.stats["decode_errors"] += 1
+                    raise ValueError("decoder failed") from None
+            with self.lock: self.stats["valid"] += 1
+        except Exception:
+            with self.lock: self.stats["invalid"] += 1
+            record["error"] = "invalid_or_sensitive_message"
+        try:
+            self.sink.write(record)
+        except Exception:
+            with self.lock: self.stats["storage_errors"] += 1; self.stats["dropped"] += 1
+            LOG.error("MQTT capture write failed; message lost")
+```
+
+## FASE 02B — preparación revisable de laboratorio
+
+### Prompt íntegro
+
+# SAMEE-WATER — FASE 02B: Preparación para pruebas reales en Raspberry Pi
+
+## ROL
+
+Actúa como arquitecto senior de software IoT e ingeniero especialista en Raspberry Pi OS, Linux, Python, MQTT TLS, LoRaWAN, systemd, Git y seguridad de sistemas industriales.
+
+## CONTEXTO
+
+Proyecto SAMEE-WATER de PYP Tecnología Electrónica S.A.S.
+
+Directorio PC:
+
+D:\promate\raspberry\SAMEE-WATER
+
+Repositorio:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama actual:
+
+feature/fase02-mqtt-ttn
+
+Commit base:
+
+ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c
+
+La FASE 02 y FASE 02A tienen 36 pruebas aprobadas en Python 3.10.6 y 3.12.1.
+
+La prueba desde Windows no mostró conexiones TCP establecidas al puerto 8883 ni archivos JSONL. No se ha determinado la causa.
+
+Se decide realizar la validación directamente en la Raspberry Pi 4 de 2 GB donde funciona el gateway RAK5146.
+
+## TAREA
+
+### 1. Auditoría
+
+Leer los documentos de instrucciones, arquitectura, fases anteriores, código MQTT y bitácora maestra.
+
+Verificar el estado Git y ejecutar las 36 pruebas existentes.
+
+Revisar el motivo por el que el receptor puede permanecer ejecutándose sin mostrar información de diagnóstico.
+
+### 2. Mejorar diagnóstico MQTT
+
+Implementar mensajes visibles en tiempo real para:
+
+- Inicio del servicio.
+- Versión de Python.
+- Medidores configurados y habilitados.
+- Servidor y puerto MQTT.
+- Inicio de conexión.
+- Resultado de autenticación CONNACK.
+- Confirmación de suscripción SUBACK.
+- Errores de DNS, TCP, TLS y autenticación.
+- Desconexión y reconexión.
+- Recepción de uplinks.
+- DevEUI.
+- FPort.
+- Volumen acumulado en litros y m³.
+- RSSI y SNR.
+- Resultado de decodificación.
+- Escritura de capturas.
+- Ruta de almacenamiento.
+- Errores y descartes.
+
+Generar un resumen periódico configurable, inicialmente cada 60 segundos.
+
+Asegurar que los mensajes se muestren inmediatamente en consola y journal de systemd.
+
+Nunca imprimir credenciales, contraseñas ni tokens.
+
+### 3. Preparar despliegue en Raspberry Pi
+
+Directorio propuesto:
+
+/home/pi/SAMEE-WATER
+
+Entorno virtual independiente:
+
+/home/pi/SAMEE-WATER/.venv
+
+Configuración privada:
+
+/etc/samee-water/medidores.yml
+
+/etc/samee-water/mqtt.yml
+
+/etc/samee-water/credentials.env
+
+Directorio de datos:
+
+/var/lib/samee-water/
+
+Preparar instrucciones de instalación y scripts revisables.
+
+No ejecutar directamente cambios en la Raspberry desde Codex.
+
+Verificar documentalmente los requisitos de Raspberry Pi OS y Python, sin asumir que Python 3.11 está instalado.
+
+### 4. Configuración MQTT
+
+- Host: nam1.cloud.thethings.network.
+- Puerto: 8883.
+- TLS obligatorio.
+- MQTT 3.1.1.
+- Application ID: medidor-agua-jp.
+- Usuario: medidor-agua-jp@ttn.
+- Tópico: v3/medidor-agua-jp@ttn/devices/+/up.
+- QoS: 0.
+- Credencial: TTN_API_KEY.
+
+Medidor inicial:
+
+- Device ID: calle3sur-103-nuevo.
+- DevEUI: 8C83FC0500935731.
+- Modelo: QALCOSONIC_W1.
+- Perfil: LEGACY_TTN provisional.
+- FPort: 100.
+- Intervalo histórico: null.
+
+Mantener capacidad de diez medidores configurables.
+
+### 5. Servicio systemd
+
+Preparar:
+
+systemd/samee-water.service
+
+El servicio deberá:
+
+- Utilizar el entorno virtual independiente.
+- Ejecutarse con usuario sin privilegios de root.
+- Leer la configuración privada.
+- Cargar las credenciales de forma segura.
+- Reiniciarse automáticamente ante fallos.
+- Registrar información mediante journald.
+- Cerrar correctamente ante SIGTERM.
+- Permitir reconexión MQTT.
+- Utilizar un directorio persistente para capturas.
+- Tener permisos mínimos necesarios.
+
+No instalar, activar ni iniciar automáticamente el servicio en la Raspberry.
+
+Primero se realizará una prueba manual.
+
+### 6. Comandos de laboratorio
+
+Preparar los comandos exactos para:
+
+- Verificar sistema operativo y Python.
+- Verificar espacio disponible y memoria.
+- Verificar fecha, hora y sincronización.
+- Comprobar DNS.
+- Comprobar conectividad TCP al puerto 8883.
+- Verificar TLS.
+- Clonar el repositorio y seleccionar la rama autorizada.
+- Crear entorno virtual.
+- Instalar dependencias.
+- Ejecutar pruebas unitarias.
+- Configurar los YAML privados.
+- Incorporar TTN_API_KEY sin mostrarla.
+- Ejecutar el receptor manualmente.
+- Consultar capturas JSONL.
+- Instalar y habilitar posteriormente systemd.
+- Consultar journalctl.
+- Detener únicamente SAMEE-WATER.
+
+### 7. Seguridad
+
+No modificar /opt/ttn-gateway.
+
+No detener ni modificar el packet forwarder RAK.
+
+No cambiar GPIO, SPI, configuración de red ni TTN.
+
+No enviar downlinks.
+
+No incluir claves, configuraciones privadas ni capturas en Git.
+
+Mantener el archivo futuro de tarifas exclusivamente en /etc/samee-water/tarifas.yml, administrado por PYP.
+
+### 8. Pruebas
+
+Conservar las 36 pruebas existentes.
+
+Agregar pruebas para los nuevos indicadores, diagnóstico, resumen periódico y cierre controlado.
+
+Ejecutar las pruebas en Python 3.10.6 y 3.12.1.
+
+Preparar el procedimiento para ejecutarlas posteriormente en la Raspberry.
+
+No declarar resultados en Linux o Raspberry que no se hayan obtenido realmente.
+
+### 9. Git
+
+Preparar los cambios correspondientes a FASE 02, FASE 02A y FASE 02B como versión candidata de laboratorio.
+
+Revisar archivos, secretos, configuraciones privadas y resultados de pruebas.
+
+No realizar commit ni push hasta recibir autorización expresa mediante un mensaje directo del usuario.
+
+No integrar automáticamente en main.
+
+### 10. Documentación
+
+Crear:
+
+- FASE_02B.md
+- docs/instalacion_raspberry.md
+- systemd/samee-water.service
+
+Actualizar la documentación MQTT, README y la bitácora maestra acumulativa.
+
+Incluir este prompt completo, código relevante, comandos, resultados y evidencias.
+
+No crear bitácoras paralelas.
+
+## RESTRICCIONES
+
+- No inventar resultados.
+- No modificar otros proyectos.
+- No intervenir el gateway RAK.
+- No implementar SQLite todavía.
+- No implementar dashboard ni facturación.
+- No iniciar FASE 03.
+- No realizar commit ni push sin autorización directa.
+
+## FORMATO DE ENTREGA
+
+1. Auditoría inicial.
+2. Mejoras del diagnóstico.
+3. Archivos creados y modificados.
+4. Resultados reales de las pruebas.
+5. Configuración del servicio systemd.
+6. Procedimiento completo de instalación en Raspberry.
+7. Comandos para prueba real MQTT.
+8. Revisión de seguridad.
+9. Estado Git.
+10. Riesgos y limitaciones.
+11. Actualización de la bitácora.
+12. Dictamen de preparación para laboratorio.
+
+Detenerse y esperar autorización para publicar la versión candidata y realizar la instalación en Raspberry.
+
+### Auditoría y evidencias
+
+Estado inicial: `feature/fase02-mqtt-ttn` con cambios de FASE 02 y 02A sin commit. Batería inicial con `PYTHONPATH=src` y `python -m unittest discover -s tests`: Python 3.12.1 36 pruebas OK en 3.084 s y Python 3.10.6 36 pruebas OK en 3.044 s. El código llamaba `connect_async` y no informaba eventos o estados hasta finalizar, explicando por qué podía permanecer silencioso; ello no determina la causa de la falta de conexiones observada por el usuario.
+
+Se añadieron logs de inicio, CONNACK, SUBACK, conexión, desconexión, recepción, lectura y captura; resumen periódico configurable; y `--preflight` con etapas DNS/TCP/TLS sin credenciales. En pruebas se simularon las etapas de red y callbacks; no se conectó a TTN ni Raspberry. Se añadieron pruebas de logs, protección de secreto sintético, etapas, resumen y script de configuración sin sobrescritura. Una primera ejecución de 40 pruebas falló en Python 3.10: el mock del snapshot del test de cierre devolvía un diccionario vacío y se ejecutó el resumen durante la prueba (`KeyError: state`). Se corrigió el mock para representar el contrato real. Ejecución final: Python 3.12.1 40 pruebas OK en 5.868 s; Python 3.10.6 40 pruebas OK en 5.858 s. Los resultados de uplink de las pruebas provienen de fixture offline y no demuestran recepción real.
+
+`git check-ignore -v` confirmó exclusión de `.env`, configuración privada y capturas. La búsqueda de patrones de secretos encontró únicamente el valor sintético de la prueba de protección de logs; no se identificaron claves reales. El fixture conserva SHA-256 `509D1C8E96E31801D35E23D1E7259F775011397F88F07DEA33C7EECE613C6097`. `git diff --check` sin errores de espacios; Windows informó advertencias LF/CRLF. `systemd-analyze` no está disponible en el PATH del PC Windows; la unidad no se verificó en systemd ni se instaló.
+
+Documentación oficial Raspberry Pi OS consultada: https://www.raspberrypi.com/documentation/computers/os.html (uso de venv desde Bookworm). Referencia de servicio: https://www.freedesktop.org/software/systemd/man/247/systemd.exec.html. Ninguna comprobación demuestra versión real de Python, ACL, espacio, DNS, TLS o estado de Raspberry. La unidad usa `pi`, que no es root pero podría tener sudo; producción requiere considerar cuenta dedicada. EnvironmentFile queda root:root 0600 pero el proceso recibe la clave en entorno, con riesgos para procesos del mismo usuario o root.
+
+Archivos nuevos en 02B: FASE_02B.md, docs/instalacion_raspberry.md, scripts/prepare_raspberry_config.py y systemd/samee-water.service. Se modificaron README.md, docs/integracion_mqtt_ttn.md, src/samee_water/ingestion/__main__.py, src/samee_water/ingestion/mqtt_service.py, tests/test_mqtt_phase02.py y esta bitácora. Quedan también cambios previos de 02 y 02A sin commit. No hubo commit, push, instalación o cambio de RAK, TTN o Raspberry; FASE 03 no iniciada.
+
+### Código relevante
+
+#### src/samee_water/ingestion/__main__.py
+
+```
+"""Local laboratory receiver; prints diagnostic snapshot on exit."""
+import argparse
+import json
+import logging
+import signal
+import threading
+import time
+from samee_water.config.meters import load_meters
+from .capture import JsonlSink
+from .mqtt_config import load_config
+from .mqtt_service import Receiver, preflight
+
+
+def main():
+    parser = argparse.ArgumentParser(description="SAMEE-WATER MQTT receiver")
+    parser.add_argument("--mqtt", required=True)
+    parser.add_argument("--meters", required=True)
+    parser.add_argument("--duration-seconds", type=float, default=None,
+                        help="Stop after this many seconds; omit for continuous reception")
+    parser.add_argument("--status-interval-seconds", type=float, default=60,
+                        help="Diagnostic interval in seconds (default: 60)")
+    parser.add_argument("--preflight", action="store_true", help="Check DNS, TCP and TLS before starting MQTT")
+    args = parser.parse_args()
+    if args.duration_seconds is not None and not 0 < args.duration_seconds < float("inf"):
+        parser.error("--duration-seconds must be a finite positive number")
+    if not 0 < args.status_interval_seconds < float("inf"):
+        parser.error("--status-interval-seconds must be a finite positive number")
+    cfg = load_config(args.mqtt)
+    logging.basicConfig(level=getattr(logging, cfg.log_level), format="%(asctime)s %(levelname)s %(message)s")
+    if args.preflight:
+        # Check presence before network access; do not print the value.
+        cfg.password()
+        outcome = preflight(cfg.host, cfg.port, cfg.connect_timeout)
+        logging.info("Diagnóstico previo DNS/TCP/TLS: %s", outcome)
+        if outcome != "TLS_OK":
+            raise SystemExit("Diagnóstico de red fallido: " + outcome)
+    receiver = Receiver(cfg, load_meters(args.meters), JsonlSink(cfg.capture_path, cfg.capture_max_bytes, cfg.capture_backups))
+    stop = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    if hasattr(signal, "SIGTERM"): signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    receiver.start()
+    deadline = None if args.duration_seconds is None else time.monotonic() + args.duration_seconds
+    try:
+        while not stop.is_set():
+            remaining = None if deadline is None else max(0, deadline - time.monotonic())
+            wait = args.status_interval_seconds if remaining is None else min(args.status_interval_seconds, remaining)
+            if wait <= 0 or stop.wait(wait):
+                break
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            snap = receiver.snapshot()
+            logging.info("Resumen MQTT estado=%s recibidos=%d válidos=%d inválidos=%d descartados=%d cola=%d",
+                         snap["state"], snap["received"], snap["valid"], snap["invalid"], snap["dropped"], snap["queue_size"])
+    finally:
+        receiver.stop()
+        print(json.dumps(receiver.snapshot(), ensure_ascii=True))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### src/samee_water/ingestion/mqtt_service.py
+
+```
+"""One TLS MQTT connection, bounded callback queue and offline processing."""
+import base64
+import hashlib
+import json
+import logging
+import queue
+import re
+import socket
+import ssl
+import threading
+from dataclasses import asdict
+from datetime import datetime, timezone
+
+import paho.mqtt.client as mqtt
+from samee_water.decoders.ttn import normalize
+
+LOG = logging.getLogger(__name__)
+SENSITIVE = re.compile(rb'(?i)(?:nnsxs\.[A-Za-z0-9._-]+|"(?:api[_-]?key|password|app[_-]?key|access[_-]?token|authorization)"\s*:)', re.I)
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def preflight(host, port, timeout):
+    """Explicit read-only DNS/TCP/TLS probe; does not send credentials."""
+    try:
+        socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except OSError:
+        return "DNS_ERROR"
+    try:
+        sock = socket.create_connection((host, port), timeout=timeout)
+    except OSError:
+        return "TCP_ERROR"
+    try:
+        with sock:
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            with context.wrap_socket(sock, server_hostname=host):
+                return "TLS_OK"
+    except (ssl.SSLError, OSError):
+        return "TLS_ERROR"
+
+
+class Receiver:
+    def __init__(self, config, meters, sink, client=None):
+        self.config, self.sink = config, sink
+        self.meters = {m.dev_eui: m for m in meters}
+        self.queue = queue.Queue(config.queue_capacity)
+        self.lock = threading.Lock()
+        self.stats = {"state": "stopped", "last_connected": None, "last_subscribed": None, "last_disconnected": None,
+                      "reconnections": 0, "received": 0, "valid": 0, "invalid": 0,
+                      "unknown": 0, "disabled": 0, "decode_errors": 0, "storage_errors": 0,
+                      "dropped": 0, "by_fport": {}, "meters": {}, "disconnect_intervals": []}
+        self.client = client or mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=config.client_id, protocol=mqtt.MQTTv311)
+        self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
+        self.client.on_message = self._on_message
+        self.client.on_subscribe = self._on_subscribe
+        self.client.on_connect_fail = self._on_connect_fail
+        self.worker = None
+        self.stopping = threading.Event()
+        self._ever_connected = False
+        self._password = None
+
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps({**self.stats, "queue_size": self.queue.qsize()}))
+
+    def start(self):
+        if self.worker is not None:
+            raise RuntimeError("receiver already started")
+        self._password = self.config.password()
+        LOG.info("Iniciando receptor MQTT; Python=%s medidores=%d habilitados=%d",
+                 __import__('platform').python_version(), len(self.meters), sum(m.enabled for m in self.meters.values()))
+        context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.client.tls_set_context(context)
+        self.client.username_pw_set(self.config.username, self._password)
+        self.client.reconnect_delay_set(self.config.reconnect_min, self.config.reconnect_max)
+        self.client.connect_timeout = self.config.connect_timeout
+        self.stopping.clear()
+        self.worker = threading.Thread(target=self._work, name="samee-mqtt-worker", daemon=True)
+        self.worker.start()
+        with self.lock: self.stats["state"] = "connecting"
+        host = self.config.host if re.fullmatch(r"[A-Za-z0-9.:-]+", self.config.host) and self._password not in self.config.host else "[oculto]"
+        LOG.info("Iniciando conexión TLS MQTT servidor=%s puerto=%d", host, self.config.port)
+        capture_path = self.config.capture_path
+        LOG.info("Destino de captura=%s", "[oculto]" if self._password in capture_path else capture_path)
+        try:
+            self.client.connect_async(self.config.host, self.config.port, self.config.keepalive)
+            self.client.loop_start()
+        except Exception:
+            self.stopping.set(); self.worker.join(); self.worker = None
+            with self.lock: self.stats["state"] = "error"
+            LOG.error("No se pudo iniciar la conexión MQTT; revise DNS, TCP y TLS")
+            raise RuntimeError("MQTT startup failed") from None
+
+    def stop(self):
+        self.client.disconnect()
+        self.client.loop_stop()
+        self.stopping.set()
+        if self.worker:
+            self.worker.join(timeout=self.config.connect_timeout)
+            if self.worker.is_alive():
+                with self.lock: self.stats["state"] = "shutdown_timeout"
+                raise RuntimeError("worker did not stop; queued messages may be lost")
+            self.worker = None
+        with self.lock: self.stats["state"] = "stopped"
+        LOG.info("Receptor detenido")
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            with self.lock: self.stats["state"] = "connection_refused"
+            LOG.error("CONNACK rechazado; revise autenticación y permisos MQTT")
+            return
+        LOG.info("CONNACK aceptado; suscribiendo QoS 0")
+        result, _ = client.subscribe(self.config.topic, qos=0)
+        with self.lock:
+            if result != mqtt.MQTT_ERR_SUCCESS:
+                self.stats["state"] = "subscription_error"
+                LOG.error("No se pudo solicitar suscripción MQTT")
+                return
+            now = utcnow()
+            if self._ever_connected:
+                self.stats["reconnections"] += 1
+                LOG.info("Reconexión MQTT aceptada; restaurando suscripción")
+                if self.stats["last_disconnected"]:
+                    self.stats["disconnect_intervals"].append([self.stats["last_disconnected"], now])
+                    self.stats["disconnect_intervals"] = self.stats["disconnect_intervals"][-100:]
+            self._ever_connected = True
+            self.stats["last_connected"] = now
+            self.stats["state"] = "connected_pending_suback"
+
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
+        with self.lock:
+            self.stats["state"] = "subscription_error" if any(code.is_failure for code in reason_codes) else "connected"
+            if self.stats["state"] == "connected":
+                self.stats["last_subscribed"] = utcnow()
+                LOG.info("SUBACK aceptado; suscripción activa")
+            else:
+                LOG.error("SUBACK rechazado")
+
+    def _on_connect_fail(self, client, userdata):
+        with self.lock: self.stats["state"] = "connection_failed"
+        LOG.error("Conexión fallida; posible error DNS, TCP o TLS; use --preflight para diagnóstico")
+
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        with self.lock:
+            self.stats["state"] = "disconnected"
+            self.stats["last_disconnected"] = utcnow()
+        LOG.warning("MQTT desconectado; la reconexión automática puede reintentar")
+
+    def _on_message(self, client, userdata, message):
+        received = utcnow()
+        with self.lock: self.stats["received"] += 1
+        raw = bytes(message.payload)
+        if len(raw) > self.config.max_message_bytes:
+            with self.lock:
+                self.stats["invalid"] += 1; self.stats["dropped"] += 1
+            LOG.warning("Oversized MQTT message discarded")
+            return
+        try:
+            self.queue.put_nowait((received, message.topic, raw))
+        except queue.Full:
+            with self.lock: self.stats["dropped"] += 1
+            LOG.error("MQTT queue full; message discarded")
+
+    def _work(self):
+        while not self.stopping.is_set() or not self.queue.empty():
+            try: item = self.queue.get(timeout=0.1)
+            except queue.Empty: continue
+            try: self.process(*item)
+            finally: self.queue.task_done()
+
+    def process(self, received, topic, raw):
+        """Process independently of callback; capture errors without raw logs."""
+        record = {"received_local_utc": received, "topic": topic, "raw_mqtt_base64": base64.b64encode(raw).decode(), "classification": "invalid"}
+        try:
+            if SENSITIVE.search(raw) or (self._password and self._password.encode() in raw):
+                record.pop("raw_mqtt_base64")
+                raise ValueError("sensitive payload rejected")
+            prefix = f"v3/{self.config.application_id}@{self.config.tenant_id}/devices/"
+            if not topic.startswith(prefix) or not re.fullmatch(r"[^/+#]+/up", topic[len(prefix):]):
+                raise ValueError("invalid topic")
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict): raise ValueError("invalid event")
+            app = data.get("data", data)
+            ids = app["end_device_ids"]
+            application, device, eui = ids["application_ids"]["application_id"], ids["device_id"], ids["dev_eui"].upper()
+            if application != self.config.application_id or topic[len(prefix):] != device + "/up" or not re.fullmatch(r"[0-9A-F]{16}", eui):
+                raise ValueError("device identity mismatch")
+            up = app["uplink_message"]
+            port = up["f_port"]
+            if type(port) is not int or not 1 <= port <= 255: raise ValueError("invalid FPort")
+            encoded = up["frm_payload"]
+            binary = base64.b64decode(encoded, validate=True)
+            record.update(application_id=application, device_id=device, dev_eui=eui, f_port=port,
+                          session_key_id=up.get("session_key_id"), frame_counter=up.get("f_cnt"),
+                          payload_base64=encoded, payload_sha256=hashlib.sha256(binary).hexdigest(),
+                          received_ttn=app.get("received_at"))
+            with self.lock: self.stats["by_fport"][str(port)] = self.stats["by_fport"].get(str(port), 0) + 1
+            LOG.info("Uplink recibido DevEUI=%s FPort=%d", eui, port)
+            meter = self.meters.get(eui)
+            if not meter:
+                record["classification"] = "unknown_meter"
+                with self.lock: self.stats["unknown"] += 1
+            elif not meter.enabled:
+                record["classification"] = "disabled_meter"
+                with self.lock: self.stats["disabled"] += 1
+            elif port != 100:
+                record["classification"] = {101: "configuration_unparsed", 103: "alarm_unvalidated"}.get(port, "unsupported_fport")
+            else:
+                try:
+                    n = normalize(app, profile=meter.profile)
+                    record.update(classification="reading", meter_id=meter.id, reading=asdict(n.reading), warnings=n.warnings)
+                    record["reading"]["raw_payload"] = encoded
+                    metadata = up.get("rx_metadata", [])
+                    latest = metadata[-1] if metadata else {}
+                    with self.lock: self.stats["meters"][meter.id] = {"last_received": received, "rssi": latest.get("rssi"), "snr": latest.get("snr")}
+                    LOG.info("Decodificación correcta DevEUI=%s litros=%d m3=%s RSSI=%s SNR=%s", eui,
+                             n.reading.volume_liters, n.reading.volume_m3,
+                             latest.get("rssi") if isinstance(latest.get("rssi"), (int, float)) else None,
+                             latest.get("snr") if isinstance(latest.get("snr"), (int, float)) else None)
+                except Exception:
+                    with self.lock: self.stats["decode_errors"] += 1
+                    raise ValueError("decoder failed") from None
+            with self.lock: self.stats["valid"] += 1
+        except Exception:
+            with self.lock: self.stats["invalid"] += 1
+            record["error"] = "invalid_or_sensitive_message"
+            LOG.warning("Mensaje inválido o sensible; no se muestra su contenido")
+        try:
+            self.sink.write(record)
+            LOG.info("Captura escrita en el destino configurado; clasificación=%s", record["classification"])
+        except Exception:
+            with self.lock: self.stats["storage_errors"] += 1; self.stats["dropped"] += 1
+            LOG.error("MQTT capture write failed; message lost")
+```
+
+#### scripts/prepare_raspberry_config.py
+
+```
+"""Generate initial laboratory YAML; never overwrite existing private files.
+
+Run only after reviewing docs/instalacion_raspberry.md, with PyYAML installed.
+No credentials are written by this script.
+"""
+from pathlib import Path
+import argparse
+import yaml
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--destination', default='/etc/samee-water')
+    args = parser.parse_args()
+    dest = Path(args.destination)
+    dest.mkdir(mode=0o750, parents=True, exist_ok=True)
+    mqtt = dict(host='nam1.cloud.thethings.network', port=8883,
+        application_id='medidor-agua-jp', tenant_id='ttn', client_id='samee-water-raspberry-lab',
+        username='medidor-agua-jp@ttn', password_env='TTN_API_KEY',
+        topic='v3/medidor-agua-jp@ttn/devices/+/up', tls=True, keepalive=60, connect_timeout=10,
+        reconnect_min=1, reconnect_max=60, max_message_bytes=65536, queue_capacity=100,
+        log_level='INFO', capture_path='/var/lib/samee-water/uplinks.jsonl',
+        capture_max_bytes=1048576, capture_backups=3)
+    meters = [dict(id=str(i), name='calle3sur-103-nuevo' if i == 1 else f'Posicion reservada {i}',
+        dev_eui='8C83FC0500935731' if i == 1 else f'{i:016X}', model='QALCOSONIC_W1',
+        enabled=i == 1, profile='LEGACY_TTN', historical_interval_seconds=None, f_port=100)
+        for i in range(1, 11)]
+    # Check both destinations before creating either; never replace existing configuration.
+    paths = [dest / 'mqtt.yml', dest / 'medidores.yml']
+    if any(path.exists() for path in paths):
+        raise SystemExit('A destination already exists; no configuration was changed.')
+    for path, data in zip(paths, (mqtt, {'meters': meters})):
+        with path.open('x', encoding='utf-8') as f:
+            yaml.safe_dump(data, f, sort_keys=False, allow_unicode=True)
+    print('Laboratory YAML created. Set owner and permissions as documented.')
+
+
+if __name__ == '__main__':
+    main()
+```
+
+#### systemd/samee-water.service
+
+```
+[Unit]
+Description=SAMEE-WATER MQTT laboratory receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+EnvironmentFile=/etc/samee-water/credentials.env
+ExecStart=/home/pi/SAMEE-WATER/.venv/bin/python -m samee_water.ingestion --mqtt /etc/samee-water/mqtt.yml --meters /etc/samee-water/medidores.yml --status-interval-seconds 60
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/samee-water
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Se agregó la exclusión `*.env`; `git check-ignore -v credentials.env config/private/mqtt.yml captures/uplinks.jsonl` confirmó que esos destinos no se proponen para Git. `git rev-parse HEAD`: `ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c`.
+
+## FASE 02B — preparación definitiva de candidata
+
+### Prompt íntegro
+
+# SAMEE-WATER — FASE 02B: Preparación definitiva, publicación y despliegue de laboratorio en Raspberry Pi
+
+## ROL
+
+Actúa como arquitecto senior de software IoT e ingeniero especialista en sistemas embebidos, Raspberry Pi, Linux Debian, Python, LoRaWAN, MQTT TLS, SQLite, systemd, Git, ciberseguridad y sistemas industriales de telemedición.
+
+## 1. CONTEXTO DEL PROYECTO
+
+Empresa: PYP Tecnología Electrónica S.A.S.
+
+Producto: SAMEE-WATER.
+
+Directorio de desarrollo en PC:
+
+`D:\promate\raspberry\SAMEE-WATER`
+
+Repositorio remoto:
+
+`https://github.com/pyptec/SAMEE-WATER.git`
+
+Rama actual:
+
+`feature/fase02-mqtt-ttn`
+
+Commit base publicado:
+
+`ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c`
+
+Estado del desarrollo:
+
+- FASE 00: aprobada.
+- FASE 01: aprobada con observaciones.
+- FASE 01A: aprobada con observaciones.
+- FASE 02: aprobada offline.
+- FASE 02A: bloqueada para validación real.
+- FASE 02B: preparación para despliegue.
+- FASE 03: no autorizada.
+
+Último resultado reportado: 36 pruebas aprobadas en Python 3.10.6 y 3.12.1.
+
+La validación MQTT desde Windows no mostró conexiones TCP establecidas ni capturas JSONL. La causa no está confirmada.
+
+Se decide efectuar la validación real en la Raspberry Pi donde funciona el gateway RAK5146.
+
+## 2. LECTURA OBLIGATORIA
+
+Antes de realizar cambios, leer íntegramente:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- FASE_00.md
+- FASE_01.md
+- FASE_01A.md
+- FASE_02.md
+- FASE_02A.md
+- FASE_02B.md, si existe.
+- docs/arquitectura.md
+- docs/protocolo_axioma_w1.md
+- docs/integracion_mqtt_ttn.md
+- docs/bitacora/bitacora_maestra.md
+- pyproject.toml
+- .gitignore
+
+Inspeccionar todos los módulos de configuración, decodificación, ingesta MQTT y pruebas.
+
+Verificar el estado Git real.
+
+No duplicar componentes que ya estén implementados.
+
+## 3. ENTORNO REAL DE LA RASPBERRY
+
+Evidencias suministradas por el administrador:
+
+- Hostname: rak-gateway.
+- Hardware: Raspberry Pi 4 de 2 GB.
+- Concentrador: RAK5146 SPI.
+- Región LoRaWAN: AU915.
+- Sistema operativo: Debian 12 Bookworm.
+- Python: 3.11.2.
+- RAM total: 1.8 GiB.
+- RAM utilizada: 185 MiB.
+- RAM disponible: 1.6 GiB.
+- SWAP total: 511 MiB.
+- SWAP utilizada: 0 bytes.
+- Almacenamiento total: 57 GB.
+- Almacenamiento disponible: 49 GB.
+- Temperatura CPU: 47.7 °C.
+- Load average: 0.21, 0.17, 0.12.
+- Zona horaria: UTC.
+- NTP activo.
+- Reloj del sistema sincronizado según diagnóstico previo.
+
+La conexión hacia nam1.cloud.thethings.network fue comprobada mediante:
+
+- Resolución DNS satisfactoria.
+- Conexión TCP al puerto 8883.
+- Handshake TLS 1.3 mediante OpenSSL.
+- Validación del certificado.
+- Validación del hostname.
+- Verify return code: 0 (ok).
+
+Estas evidencias no demuestran todavía autenticación MQTT, CONNACK, SUBACK ni recepción de uplinks mediante SAMEE-WATER.
+
+## 4. INFRAESTRUCTURA EXISTENTE PROTEGIDA
+
+El packet forwarder original se encuentra en:
+
+`/opt/ttn-gateway/packet_forwarder/lora_pkt_fwd/`
+
+El archivo global_conf.json contiene:
+
+- server_address: 127.0.0.1
+- serv_port_up: 1700
+- serv_port_down: 1700
+
+El servicio lorawan-queue.service recibe los paquetes UDP locales y actúa como proxy de almacenamiento y reenvío.
+
+Directorio:
+
+`/home/pi/lorawan_queue/`
+
+Base de datos:
+
+`/home/pi/lorawan_queue/lorawan_queue.db`
+
+Entorno virtual:
+
+`/home/pi/lorawan_queue/.venv/`
+
+Los siguientes servicios se encuentran activos y habilitados:
+
+- ttn-gateway.service
+- lorawan-queue.service
+
+Está confirmado que el proxy escucha en 127.0.0.1:1700.
+
+No detener, reiniciar, modificar ni reemplazar estos servicios.
+
+SAMEE-WATER deberá operar independientemente y no acceder directamente al hardware SPI, GPIO ni al puerto UDP 1700.
+
+Tampoco deberá escribir en la base de datos de lorawan_queue.
+
+## 5. SERVICIOS ANTERIORES DESACTIVADOS
+
+El administrador desactivó correctamente:
+
+- dashboard.service
+- mosquitto.service
+- postgresql.service
+- postgresql@15-main.service
+- redis-server.service
+
+El archivo:
+
+`/etc/postgresql/15/main/start.conf`
+
+fue respaldado y configurado en modo manual.
+
+El clúster PostgreSQL está inactivo y deshabilitado.
+
+No desinstalar estos programas.
+
+No eliminar archivos, bases de datos ni código del proyecto de la Universidad.
+
+No reactivar estos servicios durante el despliegue.
+
+SAMEE-WATER no requiere un broker MQTT local, PostgreSQL ni Redis.
+
+## 6. EVIDENCIAS DE RECEPCIÓN LORAWAN
+
+La cola existente reportó:
+
+- Total: 2953 paquetes.
+- Pending: 0.
+- Sent: 2953.
+
+Últimos registros:
+
+| Hora UTC | ID | Estado |
+|---|---|---|
+| 15:45:13 | 2950 | SENT |
+| 16:05:12 | 2951 | SENT |
+| 16:25:12 | 2952 | SENT |
+| 16:45:12 | 2953 | SENT |
+
+Gateway EUI:
+
+`88A29EFFFEE16DB5`
+
+Se observa una periodicidad aproximada de 20 minutos.
+
+No afirmar que todos los paquetes corresponden al Axioma sin comprobar su identidad.
+
+No interpretar el ACK UDP como evidencia de aceptación definitiva del uplink por la aplicación TTN.
+
+No asumir que el intervalo de los deltas históricos es de 20 minutos.
+
+## 7. ANOMALÍA TEMPORAL IDENTIFICADA
+
+El proxy existente registró las siguientes diferencias para rxpk.time:
+
+- 15:45:13 UTC: 340 segundos.
+- 16:05:12 UTC: 1541 segundos.
+- 16:25:12 UTC: 2741 segundos.
+- 16:45:12 UTC: 3941 segundos.
+
+El incremento progresivo sugiere una posible referencia temporal congelada o desactualizada.
+
+La causa raíz no está confirmada.
+
+El proxy reporta que utiliza el reloj local UTC cuando rxpk.time está fuera de rango.
+
+SAMEE-WATER deberá:
+
+- Conservar los timestamps originales disponibles.
+- Diferenciar timestamp del medidor, recepción TTN, recepción MQTT local y gateway.
+- Identificar diferencias temporales.
+- No sustituir automáticamente el timestamp del medidor por el timestamp del gateway.
+- No corregir silenciosamente datos históricos.
+- No utilizar el timestamp del gateway como referencia definitiva de facturación.
+
+No modificar el proxy ni el software RAK para corregir esta anomalía durante la presente fase.
+
+Registrar el hallazgo como pendiente de investigación independiente.
+
+## 8. AUDITORÍA Y MEJORAS DEL RECEPTOR MQTT
+
+Ejecutar inicialmente todas las pruebas existentes.
+
+Revisar el motivo por el que el receptor MQTT puede permanecer ejecutándose sin información visible en consola.
+
+Implementar diagnóstico inmediato para:
+
+- Inicio del programa.
+- Versión de Python.
+- Configuración cargada.
+- Número de medidores configurados y habilitados.
+- Host y puerto MQTT.
+- Inicio de conexión.
+- Errores DNS.
+- Errores TCP.
+- Errores TLS.
+- Errores de autenticación.
+- CONNACK.
+- SUBACK.
+- Desconexión.
+- Reconexión.
+- Recepción de uplinks.
+- DevEUI.
+- FPort.
+- Volumen acumulado en litros y metros cúbicos.
+- RSSI y SNR.
+- Resultado de decodificación.
+- Escritura de capturas.
+- Errores y descartes.
+
+Mostrar un resumen periódico configurable, inicialmente cada 60 segundos.
+
+Utilizar logging estructurado, salida inmediata y timestamps UTC.
+
+El diagnóstico deberá funcionar tanto en consola como en journald.
+
+No registrar credenciales ni volcar configuraciones privadas completas.
+
+## 9. CONFIGURACIÓN MQTT
+
+Parámetros reales de referencia:
+
+- Host: nam1.cloud.thethings.network.
+- Puerto: 8883.
+- Protocolo: MQTT 3.1.1.
+- TLS obligatorio.
+- Application ID: medidor-agua-jp.
+- Usuario: medidor-agua-jp@ttn.
+- Tópico: v3/medidor-agua-jp@ttn/devices/+/up.
+- QoS: 0.
+- Variable de entorno: TTN_API_KEY.
+
+Verificar coherencia con la configuración privada existente y con la consola MQTT de TTN, cuando el administrador proporcione evidencia.
+
+No modificar TTN.
+
+No enviar downlinks.
+
+Utilizar un Client ID independiente para evitar conflictos con otros receptores MQTT.
+
+Mantener reconexión automática y recuperación de suscripciones.
+
+No deshabilitar la validación TLS ni del hostname.
+
+## 10. CONFIGURACIÓN DE MEDIDORES
+
+Mantener diez posiciones configurables e independientes.
+
+Inicialmente habilitar únicamente:
+
+- ID interno: 1.
+- Device ID: calle3sur-103-nuevo.
+- DevEUI: 8C83FC0500935731.
+- Modelo: Axioma Qalcosonic W1.
+- Perfil: LEGACY_TTN provisional.
+- FPort principal: 100.
+- Intervalo histórico: null.
+
+Mantener las nueve posiciones restantes deshabilitadas.
+
+Conservar paquetes FPort 101 y 103 sin atribuirles interpretaciones definitivas no verificadas.
+
+Las alarmas permanecen pendientes de validación física.
+
+## 11. ESTRUCTURA DE INSTALACIÓN LINUX
+
+Directorio del repositorio:
+
+`/home/pi/SAMEE-WATER/`
+
+Entorno virtual independiente:
+
+`/home/pi/SAMEE-WATER/.venv/`
+
+Configuraciones privadas:
+
+`/etc/samee-water/medidores.yml`
+
+`/etc/samee-water/mqtt.yml`
+
+`/etc/samee-water/credentials.env`
+
+Directorio de datos:
+
+`/var/lib/samee-water/`
+
+Directorio de capturas:
+
+`/var/lib/samee-water/captures/`
+
+Preparar scripts de instalación revisables e idempotentes.
+
+No sobrescribir archivos privados existentes.
+
+No utilizar el entorno virtual de lorawan_queue.
+
+No instalar dependencias Python globalmente.
+
+No utilizar sudo pip.
+
+Verificar las dependencias necesarias para Python 3.11.2 y Debian 12.
+
+No realizar una actualización general del sistema operativo.
+
+## 12. TARIFAS PRIVADAS
+
+Mantener como requisito obligatorio:
+
+`/etc/samee-water/tarifas.yml`
+
+Este archivo contendrá posteriormente:
+
+- Precio del metro cúbico.
+- Tarifas individuales o compartidas.
+- Cargos fijos.
+- Alcantarillado, cuando corresponda.
+- Otros cargos configurables.
+- Fechas de vigencia.
+- Política de redondeo.
+
+Solamente PYP tendrá permisos de modificación.
+
+El servicio de facturación tendrá acceso de lectura restringido.
+
+Los clientes no podrán acceder al YAML ni modificar tarifas.
+
+Las configuraciones económicas reales permanecerán fuera de Git.
+
+Cada liquidación futura conservará una copia inmutable de las tarifas aplicadas.
+
+No implementar todavía el motor de liquidación.
+
+## 13. SERVICIO SYSTEMD
+
+Preparar o revisar:
+
+`systemd/samee-water.service`
+
+Requisitos:
+
+- Servicio independiente.
+- Usuario sin privilegios de root.
+- Entorno virtual propio.
+- Rutas absolutas.
+- EnvironmentFile privado o mecanismo seguro equivalente.
+- Reinicio automático ante fallos.
+- Tiempo configurable entre reinicios.
+- Registro en journald.
+- PYTHONUNBUFFERED habilitado.
+- Cierre controlado mediante SIGTERM.
+- Permisos mínimos necesarios.
+- Directorio persistente de capturas.
+- UMask restrictiva.
+- Protección del sistema de archivos.
+- Sin privilegios de acceso al hardware.
+- Sin dependencia de PostgreSQL, Redis o Mosquitto.
+
+Revisar la compatibilidad de las directivas de seguridad con Debian 12 y la ubicación del entorno virtual.
+
+No crear dependencias que puedan provocar la detención o reinicio del gateway o de lorawan_queue.
+
+Preparar la instalación, pero no activar automáticamente el servicio antes de la prueba manual.
+
+## 14. CAPTURA Y RETENCIÓN
+
+Mantener el almacenamiento temporal JSONL de la FASE 02.
+
+Verificar:
+
+- Permisos restrictivos.
+- Límites de tamaño.
+- Rotación configurable.
+- Registro de descartes.
+- Registro de errores de almacenamiento.
+- Conservación del payload original para mensajes admitidos.
+- Registro de identificadores y timestamps.
+- Independencia entre medidores.
+
+Configurar una capacidad de captura suficiente para una prueba inicial de 24 a 48 horas.
+
+Justificar la capacidad mediante estimaciones explícitas y posteriormente mediciones reales.
+
+No garantizar ausencia de pérdida de paquetes con MQTT QoS 0.
+
+No implementar todavía SQLite definitiva ni reconstrucción histórica.
+
+## 15. PRUEBAS EN EL PC
+
+Conservar las 36 pruebas existentes.
+
+Agregar pruebas para:
+
+- Diagnóstico inicial.
+- CONNACK exitoso y fallido.
+- SUBACK exitoso y fallido.
+- Errores de conexión.
+- Resumen periódico.
+- Protección de credenciales.
+- Cierre mediante señales cuando corresponda.
+- Vaciado controlado de la cola.
+- Configuración de rutas Linux.
+- Captura y rotación.
+- Conservación de timestamps.
+- No exposición de archivos privados.
+
+Ejecutar las pruebas en Python 3.10.6 y 3.12.1.
+
+No declarar pruebas exitosas en Python 3.11.2 hasta ejecutarlas realmente en Raspberry.
+
+## 16. GIT Y PUBLICACIÓN
+
+Preparar una versión candidata de laboratorio que incluya las fases 02, 02A y 02B.
+
+Antes de publicar:
+
+- Ejecutar las pruebas.
+- Revisar todos los archivos modificados.
+- Comprobar integridad del fixture.
+- Revisar secretos y credenciales.
+- Verificar archivos privados excluidos.
+- Verificar git diff --check.
+- Revisar la bitácora.
+- Confirmar la rama actual.
+
+Publicar únicamente cuando exista autorización expresa en un mensaje directo del administrador.
+
+No considerar este documento como autorización independiente de publicación.
+
+La rama candidata será:
+
+`feature/fase02-mqtt-ttn`
+
+No integrar en main.
+
+No utilizar force push.
+
+Todo commit y push se realizará desde el PC.
+
+En la Raspberry únicamente se permite clonar y descargar código mediante Git.
+
+No realizar commits ni push desde la Raspberry.
+
+## 17. PROCEDIMIENTO DE INSTALACIÓN EN RASPBERRY
+
+Preparar los comandos exactos, completos y en orden para:
+
+1. Verificar que los servicios protegidos continúan activos.
+2. Comprobar el puerto UDP 1700.
+3. Verificar Python 3.11.2.
+4. Verificar DNS, TCP y TLS.
+5. Clonar el repositorio en /home/pi/SAMEE-WATER.
+6. Seleccionar la rama publicada.
+7. Verificar hash local y remoto.
+8. Crear el entorno virtual.
+9. Instalar dependencias.
+10. Ejecutar las pruebas unitarias.
+11. Crear las rutas privadas.
+12. Instalar los YAML sin sobrescribir configuraciones existentes.
+13. Configurar la API Key sin exponerla.
+14. Verificar permisos efectivos.
+15. Ejecutar manualmente el receptor.
+16. Consultar capturas.
+17. Instalar el archivo systemd después de aprobación.
+18. Habilitar el servicio.
+19. Consultar journalctl.
+20. Detener únicamente SAMEE-WATER cuando sea necesario.
+
+Preparar también el procedimiento de reversión.
+
+La reversión no deberá afectar ttn-gateway.service ni lorawan-queue.service.
+
+No asumir acceso SSH de Codex a la Raspberry.
+
+Si Codex no tiene acceso autorizado, proporcionar los comandos al administrador para que los ejecute.
+
+## 18. VALIDACIÓN REAL EN RASPBERRY
+
+La primera prueba manual tendrá una ventana propuesta de 60 minutos, debido al patrón observado de recepción cercano a 20 minutos.
+
+Verificar:
+
+- Conexión TLS real desde Python.
+- Autenticación MQTT.
+- CONNACK exitoso.
+- SUBACK exitoso.
+- Recepción de uplinks reales.
+- DevEUI correcto.
+- Decodificación FPort 100.
+- Volumen acumulado.
+- Captura JSONL.
+- Permisos de captura.
+- Consumo de memoria.
+- Consumo de CPU.
+- Temperatura de la Raspberry.
+- Conservación de todos los timestamps.
+
+Objetivo inicial: recibir al menos dos uplinks reales del medidor configurado.
+
+Si no llegan mensajes, diferenciar entre fallo de conexión, fallo de suscripción y ausencia de transmisiones del dispositivo.
+
+No utilizar fixtures como evidencia de recepción real.
+
+Realizar posteriormente una prueba de reconexión exclusiva del receptor SAMEE-WATER.
+
+No desconectar Ethernet, Wi-Fi o el módem.
+
+No interrumpir el gateway ni el proxy LoRaWAN.
+
+Una vez aprobada la prueba manual, instalar y activar systemd con autorización del administrador.
+
+Preparar una prueba de estabilidad de 24 a 48 horas.
+
+No ejecutar un reinicio general de la Raspberry sin autorización.
+
+## 19. DOCUMENTACIÓN Y BITÁCORA
+
+Crear o actualizar:
+
+- FASE_02B.md
+- docs/instalacion_raspberry.md
+- docs/integracion_mqtt_ttn.md
+- docs/arquitectura.md
+- README.md
+- systemd/samee-water.service
+- Scripts de instalación correspondientes.
+- docs/bitacora/bitacora_maestra.md
+
+Mantener una sola bitácora acumulativa.
+
+Registrar:
+
+- Prompt completo.
+- Evidencias entregadas por el administrador.
+- Estado del entorno Raspberry.
+- Servicios desactivados y protegidos.
+- Anomalía temporal del gateway.
+- Código relevante.
+- Comandos realmente ejecutados.
+- Resultados de pruebas.
+- Fallos y correcciones.
+- Limitaciones.
+- Estado Git.
+- Procedimiento de despliegue.
+- Procedimiento de reversión.
+
+Diferenciar evidencias ejecutadas por Codex, evidencias entregadas por el administrador y pruebas aún pendientes.
+
+## 20. RESTRICCIONES
+
+- Nunca inventar resultados.
+- No modificar /opt/ttn-gateway.
+- No modificar lorawan_queue.
+- No detener servicios protegidos.
+- No alterar la red.
+- No modificar TTN.
+- No modificar el JavaScript de TTN.
+- No enviar downlinks.
+- No acceder directamente al SPI ni GPIO.
+- No eliminar bases de datos anteriores.
+- No reactivar servicios deshabilitados.
+- No publicar credenciales.
+- No implementar SQLite definitiva.
+- No implementar API REST.
+- No implementar dashboard.
+- No implementar facturación.
+- No iniciar FASE 03.
+
+## 21. CRITERIOS DE ACEPTACIÓN
+
+Separar la evaluación en dos niveles.
+
+### A. Versión candidata preparada
+
+- Auditoría inicial completada.
+- Pruebas del PC satisfactorias.
+- Diagnóstico MQTT visible.
+- Configuración privada protegida.
+- Servicio systemd preparado.
+- Procedimiento de instalación completo.
+- Procedimiento de reversión documentado.
+- Compatibilidad prevista con Debian 12.
+- Infraestructura existente protegida.
+- Bitácora actualizada.
+
+### B. Despliegue real validado
+
+- Repositorio instalado en Raspberry.
+- Hash de la versión verificado.
+- Pruebas reales ejecutadas en Python 3.11.2.
+- Autenticación MQTT exitosa.
+- SUBACK confirmado.
+- Recepción de uplinks reales.
+- Capturas verificadas.
+- Permisos efectivos comprobados.
+- Reconexión comprobada.
+- Servicios RAK y lorawan_queue operativos.
+- Servicio systemd funcionando después de autorización.
+
+No declarar aprobado el despliegue real cuando solamente se haya preparado la versión candidata.
+
+## 22. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Auditoría inicial.
+3. Estado real del código.
+4. Mejoras realizadas.
+5. Árbol de archivos.
+6. Dependencias.
+7. Resultados reales de pruebas.
+8. Configuración systemd.
+9. Comandos completos de instalación.
+10. Procedimiento de configuración privada.
+11. Procedimiento de validación MQTT.
+12. Procedimiento de reversión.
+13. Seguridad y permisos.
+14. Estado Git.
+15. Riesgos y limitaciones.
+16. Cumplimiento individual de criterios.
+17. Confirmación de actualización de bitácora.
+18. Dictamen de versión candidata.
+19. Dictamen independiente de despliegue real.
+
+Finalizar la preparación de la versión candidata y detenerse antes del commit y push hasta recibir autorización directa.
+
+No iniciar FASE 03.
+
+### Evidencias proporcionadas por el administrador, no verificadas por Codex
+
+El administrador informa Debian 12 Bookworm, Python 3.11.2, NTP sincronizado y DNS, TCP 8883 y TLS 1.3 con certificado y hostname correctos. Informa `ttn-gateway.service` y `lorawan-queue.service` activos, UDP 127.0.0.1:1700, 2953 paquetes SENT y desfases rxpk.time 340, 1541, 2741 y 3941 s; la causa no está confirmada y no se infiere que todos sean Axioma o que su intervalo de deltas sea 20 min. También informa otros servicios previamente desactivados; no se modificaron. Estas evidencias no prueban CONNACK, SUBACK ni recepción MQTT por SAMEE-WATER. Detalles íntegros en el prompt anterior.
+
+### Comandos y resultados observados en el PC
+
+Inicio: `git status --short --branch`, rama feature/fase02-mqtt-ttn con cambios pendientes. `PYTHONPATH=src` y unittest en `.venv` Python 3.12.1 y `.venv310` Python 3.10.6: ambas baterías anteriores de 40 pruebas OK. Tras ampliar pruebas de log UTC JSON, errores CONNACK/SUBACK, conservación de timestamps, señal SIGTERM simulada y drenado de cola, ejecución final `.venv/Scripts/python.exe -m unittest discover -s tests`: 44 pruebas OK en 6.462 s; `.venv310/Scripts/python.exe -m unittest discover -s tests`: 44 pruebas OK en 6.188 s. Tests de conexión y señales son simulados; no se ejecutaron pruebas en Linux/ARM ni Python 3.11.
+
+`git check-ignore -v credentials.env config/private/mqtt.yml config/private/medidores.yml captures/uplinks.jsonl` confirmó exclusiones. `Get-FileHash` confirmó SHA-256 del fixture `509D1C8E96E31801D35E23D1E7259F775011397F88F07DEA33C7EECE613C6097`. Búsqueda rg por patrones de claves y credenciales señaló solo `tests/test_mqtt_phase02.py`: valor sintético de prueba, no credencial real. `git diff --check` sin errores de espacios; advertencias Git de LF/CRLF. No se crearon commit ni push.
+
+Se revisaron documentaciones https://pypi.org/project/paho-mqtt/2.1.0/ (Python >=3.7), https://pypi.org/project/PyYAML/6.0.3/ (Python >=3.8 y clasificador 3.11), https://manpages.debian.org/bookworm/systemd/systemd.exec.5.en.html y https://www.raspberrypi.com/documentation/computers/os.html. Compatibilidad esperada no equivale a prueba en Raspberry. `systemd-analyze` no está disponible en el PC Windows. Unidad sin instalar ni ejecutar.
+
+El script nuevo genera Client ID aleatorio y, si ambos YAML existen, termina sin cambios; ante configuración parcial se detiene. Ruta `/var/lib/samee-water/captures/`, cuatro archivos de hasta 8 MiB. Estimación explícita: 10 medidores x 3/hora x 48 h x 4 KiB = 5.625 MiB; hipótesis no medida y sin garantía de retención. Se conservan separados los timestamps disponibles y el evento raw admitido. La cola y MQTT QoS 0 pueden perder datos. Protecciones de filesystem/systemd y ACL deben validarse realmente en el equipo. No se accedió por SSH ni se alteraron red, RAK, TTN, proxy o Raspberry. No se inició FASE 03.
+
+### Código y configuración relevantes
+
+#### src/samee_water/ingestion/logging_utils.py
+
+```
+"""JSON lines for console and journald; always render timestamps in UTC."""
+from datetime import datetime, timezone
+import json
+import logging
+
+
+class UTCJSONFormatter(logging.Formatter):
+    def __init__(self, secret=None):
+        super().__init__()
+        self.secret = secret
+
+    def format(self, record):
+        message = record.getMessage()
+        if self.secret:
+            message = message.replace(self.secret, '[REDACTED]')
+        return json.dumps({'timestamp': datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+                           'level': record.levelname, 'logger': record.name, 'message': message},
+                          ensure_ascii=True)
+```
+
+#### src/samee_water/ingestion/__main__.py
+
+```
+"""Local laboratory receiver; prints diagnostic snapshot on exit."""
+import argparse
+import json
+import logging
+import signal
+import threading
+import time
+from samee_water.config.meters import load_meters
+from .capture import JsonlSink
+from .mqtt_config import load_config
+from .mqtt_service import Receiver, preflight
+from .logging_utils import UTCJSONFormatter
+
+
+def main():
+    parser = argparse.ArgumentParser(description="SAMEE-WATER MQTT receiver")
+    parser.add_argument("--mqtt", required=True)
+    parser.add_argument("--meters", required=True)
+    parser.add_argument("--duration-seconds", type=float, default=None,
+                        help="Stop after this many seconds; omit for continuous reception")
+    parser.add_argument("--status-interval-seconds", type=float, default=60,
+                        help="Diagnostic interval in seconds (default: 60)")
+    parser.add_argument("--preflight", action="store_true", help="Check DNS, TCP and TLS before starting MQTT")
+    args = parser.parse_args()
+    if args.duration_seconds is not None and not 0 < args.duration_seconds < float("inf"):
+        parser.error("--duration-seconds must be a finite positive number")
+    if not 0 < args.status_interval_seconds < float("inf"):
+        parser.error("--status-interval-seconds must be a finite positive number")
+    cfg = load_config(args.mqtt)
+    secret = cfg.password()
+    handler = logging.StreamHandler()
+    handler.setFormatter(UTCJSONFormatter(secret))
+    logging.basicConfig(level=getattr(logging, cfg.log_level), handlers=[handler])
+    logging.info("Configuración MQTT y credencial cargadas; inicio del receptor")
+    if args.preflight:
+        # Check presence before network access; do not print the value.
+        outcome = preflight(cfg.host, cfg.port, cfg.connect_timeout)
+        logging.info("Diagnóstico previo DNS/TCP/TLS: %s", outcome)
+        if outcome != "TLS_OK":
+            raise SystemExit("Diagnóstico de red fallido: " + outcome)
+    receiver = Receiver(cfg, load_meters(args.meters), JsonlSink(cfg.capture_path, cfg.capture_max_bytes, cfg.capture_backups))
+    stop = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    if hasattr(signal, "SIGTERM"): signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    receiver.start()
+    deadline = None if args.duration_seconds is None else time.monotonic() + args.duration_seconds
+    try:
+        while not stop.is_set():
+            remaining = None if deadline is None else max(0, deadline - time.monotonic())
+            wait = args.status_interval_seconds if remaining is None else min(args.status_interval_seconds, remaining)
+            if wait <= 0 or stop.wait(wait):
+                break
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            snap = receiver.snapshot()
+            logging.info("Resumen MQTT estado=%s recibidos=%d válidos=%d inválidos=%d descartados=%d cola=%d",
+                         snap["state"], snap["received"], snap["valid"], snap["invalid"], snap["dropped"], snap["queue_size"])
+    finally:
+        receiver.stop()
+        print(json.dumps(receiver.snapshot(), ensure_ascii=True).replace(secret, '[REDACTED]'))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+#### src/samee_water/ingestion/mqtt_service.py
+
+```
+"""One TLS MQTT connection, bounded callback queue and offline processing."""
+import base64
+import hashlib
+import json
+import logging
+import queue
+import re
+import socket
+import ssl
+import threading
+from dataclasses import asdict
+from datetime import datetime, timezone
+
+import paho.mqtt.client as mqtt
+from samee_water.decoders.ttn import normalize
+
+LOG = logging.getLogger(__name__)
+SENSITIVE = re.compile(rb'(?i)(?:nnsxs\.[A-Za-z0-9._-]+|"(?:api[_-]?key|password|app[_-]?key|access[_-]?token|authorization)"\s*:)', re.I)
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def preflight(host, port, timeout):
+    """Explicit read-only DNS/TCP/TLS probe; does not send credentials."""
+    try:
+        socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except OSError:
+        return "DNS_ERROR"
+    try:
+        sock = socket.create_connection((host, port), timeout=timeout)
+    except OSError:
+        return "TCP_ERROR"
+    try:
+        with sock:
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            with context.wrap_socket(sock, server_hostname=host):
+                return "TLS_OK"
+    except (ssl.SSLError, OSError):
+        return "TLS_ERROR"
+
+
+class Receiver:
+    def __init__(self, config, meters, sink, client=None):
+        self.config, self.sink = config, sink
+        self.meters = {m.dev_eui: m for m in meters}
+        self.queue = queue.Queue(config.queue_capacity)
+        self.lock = threading.Lock()
+        self.stats = {"state": "stopped", "last_connected": None, "last_subscribed": None, "last_disconnected": None,
+                      "reconnections": 0, "received": 0, "valid": 0, "invalid": 0,
+                      "unknown": 0, "disabled": 0, "decode_errors": 0, "storage_errors": 0,
+                      "dropped": 0, "by_fport": {}, "meters": {}, "disconnect_intervals": []}
+        self.client = client or mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=config.client_id, protocol=mqtt.MQTTv311)
+        self.client.on_connect = self._on_connect
+        self.client.on_disconnect = self._on_disconnect
+        self.client.on_message = self._on_message
+        self.client.on_subscribe = self._on_subscribe
+        self.client.on_connect_fail = self._on_connect_fail
+        self.worker = None
+        self.stopping = threading.Event()
+        self._ever_connected = False
+        self._password = None
+
+    def snapshot(self):
+        with self.lock:
+            return json.loads(json.dumps({**self.stats, "queue_size": self.queue.qsize()}))
+
+    def start(self):
+        if self.worker is not None:
+            raise RuntimeError("receiver already started")
+        self._password = self.config.password()
+        LOG.info("Iniciando receptor MQTT; Python=%s medidores=%d habilitados=%d",
+                 __import__('platform').python_version(), len(self.meters), sum(m.enabled for m in self.meters.values()))
+        context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.client.tls_set_context(context)
+        self.client.username_pw_set(self.config.username, self._password)
+        self.client.reconnect_delay_set(self.config.reconnect_min, self.config.reconnect_max)
+        self.client.connect_timeout = self.config.connect_timeout
+        self.stopping.clear()
+        self.worker = threading.Thread(target=self._work, name="samee-mqtt-worker", daemon=True)
+        self.worker.start()
+        with self.lock: self.stats["state"] = "connecting"
+        host = self.config.host if re.fullmatch(r"[A-Za-z0-9.:-]+", self.config.host) and self._password not in self.config.host else "[oculto]"
+        LOG.info("Iniciando conexión TLS MQTT servidor=%s puerto=%d", host, self.config.port)
+        capture_path = self.config.capture_path
+        LOG.info("Destino de captura=%s", "[oculto]" if self._password in capture_path else capture_path)
+        try:
+            self.client.connect_async(self.config.host, self.config.port, self.config.keepalive)
+            self.client.loop_start()
+        except Exception:
+            self.stopping.set(); self.worker.join(); self.worker = None
+            with self.lock: self.stats["state"] = "error"
+            LOG.error("No se pudo iniciar la conexión MQTT; revise DNS, TCP y TLS")
+            raise RuntimeError("MQTT startup failed") from None
+
+    def stop(self):
+        self.client.disconnect()
+        self.client.loop_stop()
+        self.stopping.set()
+        if self.worker:
+            self.worker.join(timeout=self.config.connect_timeout)
+            if self.worker.is_alive():
+                with self.lock: self.stats["state"] = "shutdown_timeout"
+                raise RuntimeError("worker did not stop; queued messages may be lost")
+            self.worker = None
+        with self.lock: self.stats["state"] = "stopped"
+        LOG.info("Receptor detenido")
+
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            with self.lock: self.stats["state"] = "connection_refused"
+            LOG.error("CONNACK rechazado; revise autenticación y permisos MQTT")
+            return
+        LOG.info("CONNACK aceptado; suscribiendo QoS 0")
+        result, _ = client.subscribe(self.config.topic, qos=0)
+        with self.lock:
+            if result != mqtt.MQTT_ERR_SUCCESS:
+                self.stats["state"] = "subscription_error"
+                LOG.error("No se pudo solicitar suscripción MQTT")
+                return
+            now = utcnow()
+            if self._ever_connected:
+                self.stats["reconnections"] += 1
+                LOG.info("Reconexión MQTT aceptada; restaurando suscripción")
+                if self.stats["last_disconnected"]:
+                    self.stats["disconnect_intervals"].append([self.stats["last_disconnected"], now])
+                    self.stats["disconnect_intervals"] = self.stats["disconnect_intervals"][-100:]
+            self._ever_connected = True
+            self.stats["last_connected"] = now
+            self.stats["state"] = "connected_pending_suback"
+
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
+        with self.lock:
+            self.stats["state"] = "subscription_error" if any(code.is_failure for code in reason_codes) else "connected"
+            if self.stats["state"] == "connected":
+                self.stats["last_subscribed"] = utcnow()
+                LOG.info("SUBACK aceptado; suscripción activa")
+            else:
+                LOG.error("SUBACK rechazado")
+
+    def _on_connect_fail(self, client, userdata):
+        with self.lock: self.stats["state"] = "connection_failed"
+        LOG.error("Conexión fallida; posible error DNS, TCP o TLS; use --preflight para diagnóstico")
+
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        with self.lock:
+            self.stats["state"] = "disconnected"
+            self.stats["last_disconnected"] = utcnow()
+        LOG.warning("MQTT desconectado; la reconexión automática puede reintentar")
+
+    def _on_message(self, client, userdata, message):
+        received = utcnow()
+        with self.lock: self.stats["received"] += 1
+        raw = bytes(message.payload)
+        if len(raw) > self.config.max_message_bytes:
+            with self.lock:
+                self.stats["invalid"] += 1; self.stats["dropped"] += 1
+            LOG.warning("Oversized MQTT message discarded")
+            return
+        try:
+            self.queue.put_nowait((received, message.topic, raw))
+        except queue.Full:
+            with self.lock: self.stats["dropped"] += 1
+            LOG.error("MQTT queue full; message discarded")
+
+    def _work(self):
+        while not self.stopping.is_set() or not self.queue.empty():
+            try: item = self.queue.get(timeout=0.1)
+            except queue.Empty: continue
+            try: self.process(*item)
+            finally: self.queue.task_done()
+
+    def process(self, received, topic, raw):
+        """Process independently of callback; capture errors without raw logs."""
+        record = {"received_local_utc": received, "topic": topic, "raw_mqtt_base64": base64.b64encode(raw).decode(), "classification": "invalid"}
+        try:
+            if SENSITIVE.search(raw) or (self._password and self._password.encode() in raw):
+                record.pop("raw_mqtt_base64")
+                raise ValueError("sensitive payload rejected")
+            prefix = f"v3/{self.config.application_id}@{self.config.tenant_id}/devices/"
+            if not topic.startswith(prefix) or not re.fullmatch(r"[^/+#]+/up", topic[len(prefix):]):
+                raise ValueError("invalid topic")
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict): raise ValueError("invalid event")
+            app = data.get("data", data)
+            ids = app["end_device_ids"]
+            application, device, eui = ids["application_ids"]["application_id"], ids["device_id"], ids["dev_eui"].upper()
+            if application != self.config.application_id or topic[len(prefix):] != device + "/up" or not re.fullmatch(r"[0-9A-F]{16}", eui):
+                raise ValueError("device identity mismatch")
+            up = app["uplink_message"]
+            port = up["f_port"]
+            if type(port) is not int or not 1 <= port <= 255: raise ValueError("invalid FPort")
+            encoded = up["frm_payload"]
+            binary = base64.b64decode(encoded, validate=True)
+            record.update(application_id=application, device_id=device, dev_eui=eui, f_port=port,
+                          session_key_id=up.get("session_key_id"), frame_counter=up.get("f_cnt"),
+                          payload_base64=encoded, payload_sha256=hashlib.sha256(binary).hexdigest(),
+                          received_ttn=app.get("received_at"))
+            with self.lock: self.stats["by_fport"][str(port)] = self.stats["by_fport"].get(str(port), 0) + 1
+            LOG.info("Uplink recibido DevEUI=%s FPort=%d", eui, port)
+            meter = self.meters.get(eui)
+            if not meter:
+                record["classification"] = "unknown_meter"
+                with self.lock: self.stats["unknown"] += 1
+            elif not meter.enabled:
+                record["classification"] = "disabled_meter"
+                with self.lock: self.stats["disabled"] += 1
+            elif port != 100:
+                record["classification"] = {101: "configuration_unparsed", 103: "alarm_unvalidated"}.get(port, "unsupported_fport")
+            else:
+                try:
+                    n = normalize(app, profile=meter.profile)
+                    record.update(classification="reading", meter_id=meter.id, reading=asdict(n.reading), warnings=n.warnings)
+                    record["reading"]["raw_payload"] = encoded
+                    metadata = up.get("rx_metadata", [])
+                    latest = metadata[-1] if metadata else {}
+                    record["gateway_timestamps"] = [g.time for g in n.gateways]
+                    record["gateway_minus_ttn_seconds"] = [str(g.offset_from_ttn_seconds) if g.offset_from_ttn_seconds is not None else None for g in n.gateways]
+                    record["meter_minus_ttn_seconds"] = str(n.meter_minus_ttn_seconds) if n.meter_minus_ttn_seconds is not None else None
+                    record["rssi"] = latest.get("rssi")
+                    record["snr"] = latest.get("snr")
+                    with self.lock: self.stats["meters"][meter.id] = {"last_received": received, "rssi": latest.get("rssi"), "snr": latest.get("snr")}
+                    LOG.info("Decodificación correcta DevEUI=%s litros=%d m3=%s RSSI=%s SNR=%s", eui,
+                             n.reading.volume_liters, n.reading.volume_m3,
+                             latest.get("rssi") if isinstance(latest.get("rssi"), (int, float)) else None,
+                             latest.get("snr") if isinstance(latest.get("snr"), (int, float)) else None)
+                except Exception:
+                    with self.lock: self.stats["decode_errors"] += 1
+                    raise ValueError("decoder failed") from None
+            with self.lock: self.stats["valid"] += 1
+        except Exception:
+            with self.lock: self.stats["invalid"] += 1
+            record["error"] = "invalid_or_sensitive_message"
+            LOG.warning("Mensaje inválido o sensible; no se muestra su contenido")
+        try:
+            self.sink.write(record)
+            LOG.info("Captura escrita en el destino configurado; clasificación=%s", record["classification"])
+        except Exception:
+            with self.lock: self.stats["storage_errors"] += 1; self.stats["dropped"] += 1
+            LOG.error("MQTT capture write failed; message lost")
+```
+
+#### scripts/prepare_raspberry_config.py
+
+```
+"""Generate initial laboratory YAML; never overwrite existing private files.
+
+Run only after reviewing docs/instalacion_raspberry.md, with PyYAML installed.
+No credentials are written by this script.
+"""
+from pathlib import Path
+import argparse
+import uuid
+import yaml
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--destination', default='/etc/samee-water')
+    args = parser.parse_args()
+    dest = Path(args.destination)
+    dest.mkdir(mode=0o750, parents=True, exist_ok=True)
+    mqtt = dict(host='nam1.cloud.thethings.network', port=8883,
+        application_id='medidor-agua-jp', tenant_id='ttn', client_id='samee-lab-' + uuid.uuid4().hex[:12],
+        username='medidor-agua-jp@ttn', password_env='TTN_API_KEY',
+        topic='v3/medidor-agua-jp@ttn/devices/+/up', tls=True, keepalive=60, connect_timeout=10,
+        reconnect_min=1, reconnect_max=60, max_message_bytes=65536, queue_capacity=100,
+        log_level='INFO', capture_path='/var/lib/samee-water/captures/uplinks.jsonl',
+        capture_max_bytes=8388608, capture_backups=3)
+    meters = [dict(id=str(i), name='calle3sur-103-nuevo' if i == 1 else f'Posicion reservada {i}',
+        dev_eui='8C83FC0500935731' if i == 1 else f'{i:016X}', model='QALCOSONIC_W1',
+        enabled=i == 1, profile='LEGACY_TTN', historical_interval_seconds=None, f_port=100)
+        for i in range(1, 11)]
+    # Check both destinations before creating either; never replace existing configuration.
+    paths = [dest / 'mqtt.yml', dest / 'medidores.yml']
+    if all(path.exists() for path in paths):
+        print('Both configuration files already exist; no configuration was changed.')
+        return
+    if any(path.exists() for path in paths):
+        raise SystemExit('Partial existing configuration; no configuration was changed.')
+    for path, data in zip(paths, (mqtt, {'meters': meters})):
+        with path.open('x', encoding='utf-8') as f:
+            yaml.safe_dump(data, f, sort_keys=False, allow_unicode=True)
+    print('Laboratory YAML created. Set owner and permissions as documented.')
+
+
+if __name__ == '__main__':
+    main()
+```
+
+#### systemd/samee-water.service
+
+```
+[Unit]
+Description=SAMEE-WATER MQTT laboratory receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+EnvironmentFile=/etc/samee-water/credentials.env
+ExecStart=/home/pi/SAMEE-WATER/.venv/bin/python -m samee_water.ingestion --mqtt /etc/samee-water/mqtt.yml --meters /etc/samee-water/medidores.yml --status-interval-seconds 60
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/samee-water
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Se completó en `docs/instalacion_raspberry.md` el procedimiento de reconexión propuesto: después de autorización, crear su propio cliente MQTT, esperar SUBACK, cerrar únicamente ese socket y observar reconexión y nuevo SUBACK; no se ejecutó. Se documentaron reversión sin eliminación de datos, verificación de servicios protegidos y ventana manual de 60 minutos. Los comandos no constituyen evidencia de que dichos pasos se hayan ejecutado en Raspberry.
+
+## FASE 02B — auditoría de cierre y publicación
+
+### Prompt íntegro y autorización del administrador
+
+# SAMEE-WATER — FASE 02B: Cierre Git y despliegue de laboratorio en Raspberry Pi
+
+## ROL
+
+Actúa como arquitecto senior de software IoT e ingeniero especialista en Python, Linux Debian, Raspberry Pi, LoRaWAN, MQTT TLS, Git, systemd, ciberseguridad y sistemas industriales de telemedición.
+
+Mantén la metodología de desarrollo, auditoría, documentación y validación establecida desde la FASE 00 del proyecto SAMEE-WATER de PYP Tecnología Electrónica S.A.S.
+
+## 1. CONTEXTO
+
+Directorio oficial de desarrollo:
+
+`D:\promate\raspberry\SAMEE-WATER`
+
+Repositorio remoto:
+
+`https://github.com/pyptec/SAMEE-WATER.git`
+
+Rama local:
+
+`feature/fase02-mqtt-ttn`
+
+Último commit publicado:
+
+`ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c`
+
+Estado confirmado:
+
+- FASE 00: aprobada.
+- FASE 01: aprobada con observaciones.
+- FASE 01A: aprobada con observaciones.
+- FASE 02: aprobada offline.
+- FASE 02A: pendiente de validación real.
+- FASE 02B: candidata aprobada con observaciones.
+- 44 pruebas aprobadas en Python 3.10.6.
+- 44 pruebas aprobadas en Python 3.12.1.
+- Cambios de las fases 02, 02A y 02B pendientes de commit y push.
+- FASE 03 no autorizada.
+
+El administrador intentó clonar la rama desde la Raspberry y obtuvo:
+
+`fatal: Remote branch feature/fase02-mqtt-ttn not found in upstream origin`
+
+La ejecución de git ls-remote desde el PC confirmó que únicamente están publicadas las ramas main y feature/fase01-axioma-decoder.
+
+La prueba MQTT anterior desde Windows reportó:
+
+- last_connected: null.
+- last_subscribed: null.
+- received: 0.
+- reconnections: 0.
+
+La causa de la falta de conexión todavía no está confirmada.
+
+## 2. LECTURA OBLIGATORIA
+
+Antes de ejecutar cualquier modificación o publicación, leer íntegramente:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- FASE_00.md
+- FASE_01.md
+- FASE_01A.md
+- FASE_02.md
+- FASE_02A.md
+- FASE_02B.md
+- README.md
+- docs/arquitectura.md
+- docs/integracion_mqtt_ttn.md
+- docs/instalacion_raspberry.md
+- docs/bitacora/bitacora_maestra.md
+- pyproject.toml
+- .gitignore
+
+Revisar adicionalmente:
+
+- scripts/prepare_raspberry_config.py
+- systemd/samee-water.service
+- src/samee_water/ingestion/
+- tests/
+- config/
+
+Respetar las reglas permanentes del proyecto.
+
+## 3. TAREA
+
+### 3.1. Auditoría inicial
+
+Verificar mediante comandos reales:
+
+- Directorio de trabajo.
+- Rama actual.
+- Repositorio remoto.
+- Último commit.
+- Archivos modificados.
+- Archivos sin seguimiento.
+- Ramas existentes en GitHub.
+- Diferencias pendientes de publicación.
+
+Confirmar que todos los cambios corresponden exclusivamente a las fases 02, 02A y 02B.
+
+No implementar funcionalidades adicionales.
+
+### 3.2. Validación previa a publicación
+
+Ejecutar nuevamente las 44 pruebas existentes en Python 3.10.6 y Python 3.12.1.
+
+Verificar:
+
+- Integridad del fixture original Axioma mediante SHA-256.
+- Compatibilidad de dependencias.
+- Configuración segura de MQTT TLS.
+- Conservación de perfiles del protocolo.
+- Configuración independiente de diez medidores.
+- Diagnóstico MQTT.
+- Captura JSONL.
+- Reconexión.
+- Cierre controlado.
+- Configuración systemd.
+- Procedimiento de instalación y reversión.
+
+Ejecutar git diff --check antes y después de preparar los archivos.
+
+Si alguna prueba falla, documentar el fallo, corregir únicamente lo necesario dentro del alcance autorizado y repetir las pruebas.
+
+No inventar resultados.
+
+### 3.3. Auditoría de seguridad
+
+Verificar que no se publiquen:
+
+- API Keys de TTN.
+- Contraseñas.
+- Tokens.
+- Credenciales de GitHub.
+- Archivos .env reales.
+- credentials.env.
+- Configuraciones privadas.
+- Tarifas económicas reales.
+- Capturas JSONL.
+- Bases de datos.
+- Archivos WAL.
+- Entornos virtuales.
+- Logs privados.
+
+Comprobar el contenido preparado para commit mediante git diff --cached.
+
+No utilizar git add indiscriminadamente sin revisar previamente los archivos.
+
+Mantener fuera de Git los archivos reales de configuración económica y técnica.
+
+### 3.4. Autorización expresa de Git
+
+Como administrador del proyecto, autorizo expresamente realizar ahora el commit y push de cierre de las fases 02, 02A y 02B, exclusivamente desde el PC y en la rama:
+
+`feature/fase02-mqtt-ttn`
+
+Esta autorización permite ejecutar los comandos reales de commit y push, no solamente preparar instrucciones.
+
+Actualizar previamente la bitácora maestra con las evidencias de auditoría y pruebas.
+
+Utilizar un mensaje descriptivo de commit:
+
+`Implement MQTT receiver and Raspberry Pi laboratory deployment`
+
+Publicar mediante:
+
+```bash
+git push -u origin feature/fase02-mqtt-ttn
+```
+
+Después de publicar, comprobar mediante:
+
+```bash
+git rev-parse HEAD
+git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn
+git status
+```
+
+Confirmar que el hash local y remoto coinciden.
+
+Registrar el resultado de la publicación en la bitácora maestra. Si se requiere un commit documental adicional para registrar la evidencia posterior al push, queda autorizado exclusivamente dentro de esta misma rama y alcance.
+
+No integrar en main.
+
+No utilizar force push.
+
+Si GitHub rechaza la publicación, registrar el motivo real y detenerse.
+
+## 4. ENTORNO RASPBERRY CONFIRMADO
+
+Evidencias suministradas por el administrador:
+
+- Hostname: rak-gateway.
+- Raspberry Pi 4 de 2 GB.
+- Concentrador RAK5146 SPI.
+- LoRaWAN AU915.
+- Debian 12 Bookworm.
+- Python 3.11.2.
+- Git 2.39.5.
+- python3-venv instalado.
+- RAM disponible: 1.6 GiB.
+- RAM utilizada: 185 MiB.
+- Almacenamiento disponible: 49 GB.
+- Temperatura CPU: 47.7 °C.
+- Zona horaria UTC.
+- NTP activo.
+- DNS hacia TTN comprobado.
+- TCP puerto 8883 comprobado.
+- TLS 1.3 comprobado mediante OpenSSL.
+- Certificado y hostname verificados.
+
+No se requiere instalar otra versión de Python ni actualizar el sistema operativo.
+
+### Servicios protegidos
+
+- ttn-gateway.service.
+- lorawan-queue.service.
+- NetworkManager.service.
+- ModemManager.service.
+- ssh.service.
+- systemd-timesyncd.service.
+
+Los servicios ttn-gateway y lorawan-queue están activos y habilitados.
+
+El packet forwarder utiliza 127.0.0.1:1700.
+
+El proxy LoRaWAN recibe los paquetes en ese puerto y utiliza su propia base de datos SQLite.
+
+No intervenir ninguno de estos componentes.
+
+### Servicios desactivados por el administrador
+
+- dashboard.service.
+- mosquitto.service.
+- postgresql.service.
+- postgresql@15-main.service.
+- redis-server.service.
+
+PostgreSQL quedó configurado en modo manual.
+
+No reactivar ni desinstalar estos servicios.
+
+## 5. PROCEDIMIENTO DE DESPLIEGUE
+
+Una vez publicada correctamente la rama, entregar los comandos exactos para que el administrador ejecute la instalación desde SSH.
+
+Utilizar:
+
+- Repositorio: /home/pi/SAMEE-WATER/
+- Entorno virtual: /home/pi/SAMEE-WATER/.venv/
+- Configuración privada: /etc/samee-water/
+- Datos persistentes: /var/lib/samee-water/
+- Capturas: /var/lib/samee-water/captures/
+
+El procedimiento debe incluir:
+
+1. Verificar la existencia de la rama remota antes de clonar.
+2. Clonar exclusivamente la rama autorizada.
+3. Verificar el hash descargado contra el hash publicado.
+4. Crear el entorno virtual independiente.
+5. Instalar las dependencias.
+6. Ejecutar las 44 pruebas en Python 3.11.2.
+7. Preparar la configuración privada.
+8. Verificar permisos efectivos.
+9. Configurar la credencial MQTT.
+10. Ejecutar el diagnóstico preflight.
+11. Ejecutar la prueba manual MQTT.
+12. Verificar las capturas.
+13. Comprobar la reconexión.
+14. Preparar la instalación y activación de systemd.
+15. Verificar los servicios protegidos antes y después.
+
+Utilizar comandos encadenados mediante && cuando corresponda para impedir que una operación fallida provoque la ejecución de pasos posteriores.
+
+El intento anterior de clonación falló y provocó la creación accidental de un entorno virtual en /home/pi/.venv.
+
+No utilizar ese entorno para SAMEE-WATER.
+
+No eliminarlo automáticamente sin autorización.
+
+Entregar los argumentos reales de scripts/prepare_raspberry_config.py después de inspeccionar su implementación.
+
+No inventar parámetros del script.
+
+No asumir acceso SSH desde Codex.
+
+## 6. CONFIGURACIÓN MQTT REAL
+
+- Host: nam1.cloud.thethings.network.
+- Puerto: 8883.
+- MQTT 3.1.1.
+- TLS obligatorio.
+- Application ID: medidor-agua-jp.
+- Usuario: medidor-agua-jp@ttn.
+- Tópico: v3/medidor-agua-jp@ttn/devices/+/up.
+- QoS: 0.
+- Credencial: TTN_API_KEY.
+- Client ID independiente.
+
+Medidor inicialmente habilitado:
+
+- ID interno: 1.
+- Device ID: calle3sur-103-nuevo.
+- DevEUI: 8C83FC0500935731.
+- Modelo: Axioma Qalcosonic W1.
+- Perfil: LEGACY_TTN provisional.
+- FPort principal: 100.
+- Intervalo histórico: null.
+
+Mantener las nueve posiciones restantes deshabilitadas.
+
+No modificar el JavaScript de TTN.
+
+No enviar downlinks.
+
+No almacenar la API Key en Git ni en la bitácora.
+
+## 7. VALIDACIÓN REAL
+
+Preparar una prueba manual de 60 minutos.
+
+Objetivo: recibir al menos dos uplinks reales del Axioma configurado.
+
+Verificar mediante evidencias:
+
+- DNS.
+- TCP.
+- TLS.
+- CONNACK.
+- SUBACK.
+- DevEUI.
+- FPort.
+- Frame counter.
+- Volumen acumulado.
+- Volumen histórico.
+- Deltas.
+- RSSI.
+- SNR.
+- Captura JSONL.
+- Permisos efectivos.
+- Consumo de CPU y memoria.
+
+El patrón observado de recepción en el proxy es cercano a 20 minutos, pero todavía no demuestra que todos los paquetes correspondan al Axioma.
+
+No confundir frecuencia de transmisión con intervalo de los deltas históricos.
+
+Mantener documentada la anomalía temporal de rxpk.time.
+
+No corregir automáticamente los timestamps.
+
+No utilizar fixtures como evidencia de recepción real.
+
+Después de aprobar la prueba manual y la reconexión, solicitar autorización para instalar y habilitar samee-water.service.
+
+Preparar una captura continua de 24 a 48 horas.
+
+No declarar realizada esta prueba hasta disponer de evidencias reales.
+
+## 8. TARIFAS PRIVADAS
+
+Conservar los requisitos permanentes del proyecto:
+
+- El precio del metro cúbico se configurará exclusivamente mediante YAML privado.
+- Ubicación prevista: /etc/samee-water/tarifas.yml.
+- Solamente PYP tendrá autorización de modificación.
+- Los clientes no podrán modificar tarifas.
+- Cada medidor tendrá una asignación económica independiente.
+- Las tarifas tendrán vigencias.
+- Las liquidaciones futuras conservarán una copia inmutable de las tarifas aplicadas.
+- Los archivos económicos reales permanecerán fuera de Git.
+- No interpretar ausencia de datos como consumo cero.
+
+No implementar todavía el motor de facturación.
+
+## 9. BITÁCORA MAESTRA
+
+Actualizar exclusivamente:
+
+`docs/bitacora/bitacora_maestra.md`
+
+La bitácora deberá contener:
+
+- El presente prompt íntegro.
+- Autorización de commit y push.
+- Diagnóstico Git inicial.
+- Evidencia del error de clonación.
+- Comandos realmente ejecutados.
+- Resultados de pruebas.
+- Revisión de seguridad.
+- Hash del fixture.
+- Archivos publicados.
+- Hash del commit.
+- Resultado del push.
+- Verificación del hash remoto.
+- Procedimiento de instalación.
+- Riesgos y pendientes.
+
+No crear bitácoras paralelas.
+
+Diferenciar claramente las evidencias obtenidas por Codex de las suministradas por el administrador.
+
+Nunca inventar resultados: toda afirmación sobre una prueba debe estar respaldada por su ejecución real.
+
+## 10. RESTRICCIONES
+
+- Todo desarrollo, commit y push se realiza desde el PC.
+- La Raspberry únicamente descarga código mediante git clone o git pull.
+- No realizar commits ni push desde Raspberry.
+- No utilizar force push.
+- No integrar en main.
+- No modificar /opt/ttn-gateway.
+- No modificar lorawan_queue.
+- No detener servicios protegidos.
+- No modificar GPIO ni SPI.
+- No modificar la configuración de red.
+- No modificar TTN.
+- No publicar secretos.
+- No eliminar datos existentes.
+- No implementar SQLite definitiva.
+- No implementar API REST.
+- No implementar dashboard.
+- No implementar facturación.
+- No iniciar FASE 03.
+
+## 11. CRITERIOS DE ACEPTACIÓN
+
+| Criterio | Evidencia requerida |
+|---|---|
+| Auditoría Git | Comandos ejecutados y resultados |
+| Pruebas PC | 44 pruebas anteriores satisfactorias en cada versión |
+| Seguridad | Archivos preparados revisados y secretos excluidos |
+| Fixture original | SHA-256 verificado |
+| Commit | Hash real generado |
+| Push | Rama publicada correctamente |
+| Integridad remota | Hash local y remoto coincidentes |
+| Instalación Raspberry | Comandos completos y revisados |
+| Configuración privada | Argumentos reales y permisos documentados |
+| Bitácora | Prompt íntegro y evidencias registradas |
+| Infraestructura RAK | Sin modificaciones |
+| FASE 03 | No iniciada |
+
+## 12. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Diagnóstico Git inicial.
+3. Resultados reales de las pruebas.
+4. Auditoría de seguridad.
+5. Hash del fixture.
+6. Archivos incluidos en el commit.
+7. Commit realizado.
+8. Resultado del push.
+9. Hash local y remoto.
+10. Estado final de Git.
+11. Comandos completos de instalación en Raspberry.
+12. Comandos de configuración privada.
+13. Comandos de ejecución MQTT.
+14. Procedimiento de validación y reversión.
+15. Riesgos y limitaciones.
+16. Cumplimiento individual de criterios de aceptación.
+17. Confirmación de actualización de bitácora.
+
+Emitir dos dictámenes independientes:
+
+- CIERRE Y PUBLICACIÓN FASE 02B: APROBADA, APROBADA CON OBSERVACIONES o BLOQUEADA.
+- DESPLIEGUE REAL RASPBERRY: APROBADO, PENDIENTE o BLOQUEADO.
+
+No declarar aprobado el despliegue real si todavía no se ha instalado ni probado el software en la Raspberry.
+
+Detenerse después de entregar los resultados de publicación y los comandos de instalación.
+
+Esperar autorización antes de iniciar la FASE 03.
+
+### Auditoría previa, ejecutada desde el PC
+
+`Get-Location`: D:\promate\raspberry\SAMEE-WATER. `git branch --show-current`: feature/fase02-mqtt-ttn; `git remote -v`: https://github.com/pyptec/SAMEE-WATER.git. `git rev-parse HEAD`: ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c. `git ls-remote --heads origin` mostró solamente main (cd2877a6322f13c7099b03f9dd7e94af9e6edb31) y feature/fase01-axioma-decoder (ace3dc9bcd5c3a3f5f0a943c69243a131a13e76c), sin rama fase02. El administrador informó que su clonación falló con `fatal: Remote branch feature/fase02-mqtt-ttn not found in upstream origin`; Codex no ejecutó esa clonación.
+
+`$env:PYTHONPATH=src; .\.venv\Scripts\python.exe -m unittest discover -s tests`: Python 3.12.1, 44 pruebas OK en 10.663 s; `.\.venv310\Scripts\python.exe -m unittest discover -s tests`: Python 3.10.6, 44 pruebas OK en 12.100 s. Son pruebas offline, no una prueba real TTN o Raspberry. El fixture conserva SHA-256 509D1C8E96E31801D35E23D1E7259F775011397F88F07DEA33C7EECE613C6097. `git check-ignore -v` confirmó exclusión de credentials.env, YAML privados, capturas y entornos virtuales. La revisión de patrones de secretos solo encontró valores sintéticos en pruebas; no se identificaron claves reales. `git diff --check` no señaló errores de espacios; Git advirtió transformación LF/CRLF.
+
+Se revisó la guía y se encadenaron la consulta de la rama, clonación, comparación de hashes, venv, instalación de dependencias y pruebas para detener pasos posteriores ante fallo. El script acepta exclusivamente `--destination`; conserva YAML existentes y genera Client ID independiente. La unidad systemd y los pasos Linux son revisables, no se probaron en Raspberry. Las evidencias de Debian, red y servicios son informadas por el administrador, no verificadas por Codex. La rama debe publicarse antes de ejecutar la instalación. Se preserva `/home/pi/.venv` ajeno. No se implementaron nuevas funciones ni se inició FASE 03.
+
+Antes del commit, `git diff --cached --check` terminó sin errores. Se revisaron los 19 archivos enumerados por `git diff --cached --name-only` y sus contenidos preparados mediante `git show :ruta`: búsqueda programática de patrones de claves TTN, tokens GitHub y claves privadas, 0 coincidencias. La lista y estadísticas constan en `git diff --cached --stat`. No se prepararon configuraciones privadas, capturas ni entornos virtuales.

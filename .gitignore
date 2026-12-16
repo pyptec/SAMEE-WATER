@@ -1,4 +1,9 @@
 .venv/
+.venv310/
+*.log
+*.jsonl
+*.jsonl.*
+captures/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -7,6 +12,7 @@ build/
 dist/
 .env
 .env.*
+*.env
 !.env.example
 *.db
 *.db-*

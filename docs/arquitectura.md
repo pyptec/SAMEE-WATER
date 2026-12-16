@@ -27,3 +27,11 @@ El esqueleto usa biblioteca estándar compatible con Python 3.10 y 3.12; 3.11 es
 ## Requisitos permanentes de tarifas privadas
 
 Las tarifas reales se administrarán exclusivamente mediante YAML privado fuera de Git; ubicación propuesta de producción: `/etc/samee-water/tarifas.yml`. Solo PYP tendrá autorización de escritura y el servicio de liquidación tendrá permisos restringidos de lectura; los clientes no podrán modificarlas. Cada medidor tendrá asignación independiente y cada tarifa fechas de vigencia. Cada liquidación conservará una copia inmutable de las tarifas aplicadas. No emitir liquidaciones definitivas si faltan tarifas o lecturas suficientes; la ausencia de datos nunca equivale a consumo cero. Estos son requisitos, aún no implementados.
+
+## Captura MQTT FASE 02
+
+Receptor Paho TLS, cola acotada y worker desacoplado entregan a interfaz Sink; captura JSONL temporal con rotación. QoS 0 y RAM no garantizan recuperación. Sin SQLite ni reconstrucción. Véase [integración MQTT](integracion_mqtt_ttn.md).
+
+## Protección de infraestructura existente
+
+Según el administrador, el packet forwarder y lorawan_queue operan independientemente. SAMEE-WATER recibe MQTT desde TTN sin acceder a UDP 1700, SPI, GPIO ni a la base de datos del proxy. El desfase creciente de rxpk.time reportado requiere investigación separada; se conservan timestamps originales y no se sustituye el tiempo del medidor por el del gateway.

@@ -1,0 +1,27 @@
+[Unit]
+Description=SAMEE-WATER MQTT laboratory receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+EnvironmentFile=/etc/samee-water/credentials.env
+ExecStart=/home/pi/SAMEE-WATER/.venv/bin/python -m samee_water.ingestion --mqtt /etc/samee-water/mqtt.yml --meters /etc/samee-water/medidores.yml --status-interval-seconds 60
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/samee-water
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
