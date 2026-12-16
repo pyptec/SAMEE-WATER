@@ -5545,3 +5545,7 @@ Se actualizan prompt.md y docs/arquitectura.md y se crea docs/requisitos_dashboa
 ### Verificaciones del cierre documental
 
 `git diff --check` terminó correctamente; Git informó únicamente avisos de conversión LF/CRLF. `git check-ignore -v .env config/tarifas.yml captures/test.jsonl` confirmó las tres exclusiones. Una búsqueda en los seis documentos candidatos de patrones de claves TTN nnsxs, tokens GitHub y cabeceras de claves privadas obtuvo cero coincidencias; esto no garantiza detección de todos los secretos posibles. No se repitieron pruebas de software porque los cambios de este cierre son documentales; los resultados previos están detallados arriba y los de Raspberry fueron comunicados por el administrador. La búsqueda de recursos gráficos en el árbol del proyecto no encontró logo original.
+
+### Publicación documental
+
+`git diff --cached --check` finalizó correctamente; los seis archivos preparados fueron prompt.md, docs/arquitectura.md, docs/requisitos_dashboard.md, docs/bitacora/bitacora_maestra.md, docs/instalacion_raspberry.md y docs/integracion_mqtt_ttn.md. `git commit -m "Document phase 02C and dynamic dashboard requirements"` creó `c1686cf6559e60664a2acbfd6e674d2c50468118`; `git push origin feature/fase02-mqtt-ttn` finalizó con código 0. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron ese mismo hash. Esta anotación constituye un commit documental adicional; su hash final se informa al administrador tras verificarlo. No se integró main ni se utilizó force push.
