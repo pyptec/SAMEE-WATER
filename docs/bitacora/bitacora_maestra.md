@@ -6006,3 +6006,155 @@ Finalizar después de publicar los cambios autorizados.
 ### Evidencia de publicación
 
 `git diff --cached --check` terminó correctamente y `git diff --cached --name-only` confirmó exclusivamente los cinco archivos autorizados. `git commit -m "docs: define PYP dashboard and EAAB-inspired water consumption statement"` creó `cd15e6c099f1cbe62b1d192b4ccab18c27c8490d`; `git push origin feature/fase02-mqtt-ttn` finalizó con código 0. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron el mismo hash. La presente evidencia se publica en un commit documental adicional, cuyo hash final se verificará por separado. Sin force push ni integración en main.
+
+## FASE 02C — evidencia real de despliegue systemd
+
+### Prompt completo comunicado por el administrador
+
+# SAMEE-WATER — FASE 02C: Evidencia real de despliegue systemd
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en Linux, Raspberry Pi, MQTT, systemd y aseguramiento de calidad.
+
+## TAREA
+
+Registrar en la bitácora maestra las evidencias reales del despliegue permanente de SAMEE-WATER comunicadas por el administrador.
+
+Leer AGENTS.md, prompt.md y codexrules.md.
+
+## EVIDENCIAS REALES
+
+Repositorio actualizado en Raspberry:
+
+8d6bda9117e928a56c6bb9e51d09e6c1962b5f5c
+
+Rama:
+
+feature/fase02-mqtt-ttn
+
+Actualización fast-forward exitosa.
+
+Árbol de trabajo limpio.
+
+Logo corporativo descargado:
+
+dashboard/img/logo_pyp.png
+
+Tamaño reportado: 1.355.270 bytes.
+
+La comprobación SHA-256 en Raspberry permanece pendiente.
+
+## SERVICIO SYSTEMD
+
+- samee-water.service: active (running).
+- Arranque automático: enabled.
+- Fecha de inicio: 2026-12-16 20:51:53 UTC.
+- PID: 6695.
+- Python: 3.11.2.
+- Drop-in laboratorio.conf instalado.
+- Intervalo de diagnóstico: 300 segundos.
+- Tiempo de operación observado: 21 minutos.
+- CPU acumulada: 1.844 segundos.
+- Tres tareas activas.
+- Diez medidores configurados.
+- Un medidor habilitado.
+
+## MQTT
+
+- CONNACK aceptado: 20:51:54.827642 UTC.
+- SUBACK aceptado: 20:51:54.947387 UTC.
+- Estado MQTT: connected.
+- Cuatro resúmenes periódicos exitosos.
+- Recibidos: 0.
+- Válidos: 0.
+- Inválidos: 0.
+- Descartados: 0.
+- Cola: 0.
+
+No existen todavía capturas JSONL.
+
+No interpretar la ausencia de uplinks durante 21 minutos como pérdida de paquetes.
+
+Intervalo de transmisión estimado del Axioma: seis horas, pendiente de confirmación.
+
+## SEGURIDAD
+
+Archivo de credenciales:
+
+/etc/samee-water/credentials.env
+
+Permisos comprobados:
+
+600 root:root
+
+No acceder, mostrar ni registrar la credencial.
+
+## INFRAESTRUCTURA
+
+- ttn-gateway.service: active.
+- lorawan-queue.service: active.
+- Un único proceso receptor SAMEE-WATER detectado.
+
+## RECURSOS
+
+- RAM total: 1.8 GiB.
+- RAM utilizada: 215 MiB.
+- RAM disponible: 1.6 GiB.
+- SWAP utilizada: 0 bytes.
+- Almacenamiento disponible: 49 GB.
+- Ocupación de disco: 10 %.
+- Temperatura CPU: 55 °C.
+
+Registrar estas cifras como mediciones puntuales, no como pruebas de carga prolongada.
+
+## DICTAMEN
+
+Despliegue permanente systemd: APROBADO para laboratorio.
+
+Autenticación y suscripción MQTT mediante systemd: APROBADAS.
+
+Recepción y decodificación de uplinks reales: PENDIENTES.
+
+Reconexión automática real: PENDIENTE.
+
+Estabilidad durante 24–48 horas: PENDIENTE.
+
+Aprobación definitiva de FASE 02C: PENDIENTE.
+
+## RESTRICCIONES
+
+- No modificar código funcional.
+- No modificar servicios de la Raspberry.
+- No modificar RAK5146 ni lorawan_queue.
+- No modificar TTN.
+- No inventar resultados.
+- No iniciar FASE 03.
+- No crear bitácoras paralelas.
+- No realizar commit ni push sin autorización posterior.
+
+## DOCUMENTACIÓN
+
+Actualizar exclusivamente:
+
+docs/bitacora/bitacora_maestra.md
+
+Incluir el prompt completo y las evidencias comunicadas por el administrador.
+
+## FORMATO DE ENTREGA
+
+1. Evidencias registradas.
+2. Validación systemd.
+3. Validación MQTT.
+4. Recursos disponibles.
+5. Riesgos y pendientes.
+6. Dictamen.
+7. Estado Git.
+
+Detenerse antes de commit y push.
+
+### Procedencia y alcance de la evidencia
+
+Las observaciones anteriores y el dictamen de laboratorio fueron comunicados por el administrador. No se accedió a la Raspberry ni se verificaron independientemente sus salidas durante esta actualización. Las cifras de recursos corresponden a una medición puntual; 21 minutos sin uplinks no prueban pérdida, y el intervalo de seis horas sigue sin confirmar. La suma SHA-256 del logo en Raspberry, la recepción y decodificación real, la reconexión y estabilidad de 24–48 horas siguen pendientes. La conexión MQTT QoS 0 no garantiza recuperar paquetes durante desconexiones. No se consultó ni registró el valor de la credencial. No se realizaron pruebas de software, cambios de servicios, commit ni push.
+
+En el PC, `git status --short --branch` mostró inicialmente la rama feature/fase02-mqtt-ttn sin cambios; `git log -1 --format='%H %s'` mostró 8d6bda9117e928a56c6bb9e51d09e6c1962b5f5c. Se actualizará exclusivamente esta bitácora.
