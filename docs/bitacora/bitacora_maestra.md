@@ -6158,3 +6158,65 @@ Detenerse antes de commit y push.
 Las observaciones anteriores y el dictamen de laboratorio fueron comunicados por el administrador. No se accedió a la Raspberry ni se verificaron independientemente sus salidas durante esta actualización. Las cifras de recursos corresponden a una medición puntual; 21 minutos sin uplinks no prueban pérdida, y el intervalo de seis horas sigue sin confirmar. La suma SHA-256 del logo en Raspberry, la recepción y decodificación real, la reconexión y estabilidad de 24–48 horas siguen pendientes. La conexión MQTT QoS 0 no garantiza recuperar paquetes durante desconexiones. No se consultó ni registró el valor de la credencial. No se realizaron pruebas de software, cambios de servicios, commit ni push.
 
 En el PC, `git status --short --branch` mostró inicialmente la rama feature/fase02-mqtt-ttn sin cambios; `git log -1 --format='%H %s'` mostró 8d6bda9117e928a56c6bb9e51d09e6c1962b5f5c. Se actualizará exclusivamente esta bitácora.
+
+## Publicación de evidencias del despliegue systemd
+
+### Prompt completo
+
+# SAMEE-WATER — Publicación de evidencias del despliegue systemd
+
+## ROL
+
+Actúa como responsable de control de versiones y aseguramiento de calidad del proyecto SAMEE-WATER.
+
+## TAREA
+
+Autorizo expresamente realizar commit y push de la actualización documental correspondiente a las evidencias reales del despliegue systemd.
+
+Publicar exclusivamente:
+
+docs/bitacora/bitacora_maestra.md
+
+Rama autorizada:
+
+feature/fase02-mqtt-ttn
+
+## PROCEDIMIENTO
+
+1. Leer AGENTS.md, prompt.md y codexrules.md.
+2. Verificar el estado de Git.
+3. Revisar los cambios de la bitácora.
+4. Ejecutar git diff --check.
+5. Comprobar ausencia de credenciales y secretos.
+6. Realizar commit y push.
+7. Verificar coincidencia de hashes local y remoto.
+8. Registrar el presente prompt y la evidencia de publicación en la bitácora maestra.
+9. Publicar la actualización documental correspondiente.
+
+## RESTRICCIONES
+
+- No modificar código funcional.
+- No modificar la Raspberry.
+- No modificar RAK5146, lorawan_queue ni TTN.
+- No iniciar FASE 03.
+- No integrar en main.
+- No utilizar force push.
+- No inventar resultados.
+- Mantener pendiente la aprobación definitiva de FASE 02C.
+
+## FORMATO DE ENTREGA
+
+- Archivos publicados.
+- Verificaciones realizadas.
+- Hash de los commits.
+- Hash final local y remoto.
+- Estado del árbol de trabajo.
+- Pendientes de validación.
+
+Finalizar después de publicar las evidencias autorizadas.
+
+### Evidencia de publicación
+
+`git status --short --branch` mostró solo la bitácora modificada en feature/fase02-mqtt-ttn. Se revisó `git diff -- docs/bitacora/bitacora_maestra.md`; `git diff --check` y `git diff --cached --check` no informaron errores, con aviso LF/CRLF. La búsqueda en la bitácora de patrones de tokens TTN y GitHub, cabeceras de claves privadas y asignaciones de credenciales devolvió cero coincidencias; no garantiza detectar todos los secretos posibles. `git diff --cached --name-only` confirmó únicamente docs/bitacora/bitacora_maestra.md. No se ejecutaron pruebas de software por ser actualización documental.
+
+`git commit -m "docs: record systemd laboratory deployment evidence"` creó e1c41f2f4028313635d47b76dea985aa50545447; `git push origin feature/fase02-mqtt-ttn` finalizó con código 0. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron ese mismo hash. Esta anotación se publica en un segundo commit documental. El dictamen de systemd y MQTT procede del administrador; uplinks, reconexión, estabilidad y aprobación definitiva de FASE 02C permanecen pendientes.
