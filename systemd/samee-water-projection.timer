@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh SAMEE-WATER laboratory projection
+
+[Timer]
+OnBootSec=5s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=samee-water-projection.service
+
+[Install]
+WantedBy=timers.target

@@ -6220,3 +6220,1577 @@ Finalizar después de publicar las evidencias autorizadas.
 `git status --short --branch` mostró solo la bitácora modificada en feature/fase02-mqtt-ttn. Se revisó `git diff -- docs/bitacora/bitacora_maestra.md`; `git diff --check` y `git diff --cached --check` no informaron errores, con aviso LF/CRLF. La búsqueda en la bitácora de patrones de tokens TTN y GitHub, cabeceras de claves privadas y asignaciones de credenciales devolvió cero coincidencias; no garantiza detectar todos los secretos posibles. `git diff --cached --name-only` confirmó únicamente docs/bitacora/bitacora_maestra.md. No se ejecutaron pruebas de software por ser actualización documental.
 
 `git commit -m "docs: record systemd laboratory deployment evidence"` creó e1c41f2f4028313635d47b76dea985aa50545447; `git push origin feature/fase02-mqtt-ttn` finalizó con código 0. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron ese mismo hash. Esta anotación se publica en un segundo commit documental. El dictamen de systemd y MQTT procede del administrador; uplinks, reconexión, estabilidad y aprobación definitiva de FASE 02C permanecen pendientes.
+
+## FASE 02D — prototipo web de laboratorio
+
+### Prompt completo
+
+# SAMEE-WATER — FASE 02D: Prototipo web corporativo y visualización individual de medidores
+
+## 1. ROL
+
+Actúa como arquitecto senior de software IoT, especialista en:
+
+- Python.
+- FastAPI.
+- HTML5, CSS3 y JavaScript.
+- Chart.js.
+- Diseño UX/UI de dashboards industriales.
+- Raspberry Pi 4 y Linux Debian.
+- Systemd.
+- Telemedición de agua.
+- Sistemas de liquidación de consumos.
+- Seguridad informática.
+- Optimización de aplicaciones Edge Computing.
+
+El producto debe tener una presentación profesional, comercial, moderna y coherente con la identidad corporativa de PYP Tecnología Electrónica S.A.S.
+
+## 2. TAREA
+
+Implementar la FASE 02D de SAMEE-WATER, correspondiente a una primera interfaz web funcional de laboratorio que permita visualizar:
+
+- Dashboard general.
+- Medidores habilitados.
+- Dashboard individual de cada medidor.
+- Histórico de consumo.
+- Vista preliminar de liquidación tipo recibo EAAB.
+- Diagnóstico de comunicaciones.
+- Estado de disponibilidad de mediciones.
+
+El administrador autoriza expresamente esta subfase de desarrollo visual en paralelo con la validación de la FASE 02C.
+
+No se autoriza todavía la implementación definitiva de la FASE 03 ni el cierre de la FASE 02C.
+
+## 3. LECTURA OBLIGATORIA
+
+Antes de realizar cualquier modificación, leer íntegramente:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- docs/arquitectura.md
+- docs/requisitos_dashboard.md
+- docs/instalacion_raspberry.md
+- docs/integracion_mqtt_ttn.md
+- docs/bitacora/bitacora_maestra.md
+
+Revisar la estructura completa del repositorio y reutilizar los componentes existentes cuando sea posible.
+
+No eliminar funcionalidades implementadas previamente.
+
+## 4. ESTADO ACTUAL DEL PROYECTO
+
+Repositorio:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama actual:
+
+feature/fase02-mqtt-ttn
+
+Último hash publicado informado:
+
+1ecbe936dcda7ae44744ca9bed8a82b56b9ad70a
+
+Entorno objetivo:
+
+- Raspberry Pi 4 de 2 GB.
+- Debian 12.
+- Python 3.11.2.
+- Gateway RAK5146.
+- Receptor MQTT TLS operativo.
+- Diez medidores configurados.
+- Un medidor habilitado.
+- Servicio samee-water.service activo y habilitado.
+
+Recursos disponibles reportados:
+
+- RAM disponible: 1,6 GiB.
+- Almacenamiento disponible: 49 GB.
+- Temperatura CPU: 55 °C.
+- SWAP utilizada: 0 bytes.
+
+Estas cifras son mediciones puntuales y no resultados de pruebas de carga.
+
+La recepción y decodificación de uplinks reales, reconexión y estabilidad de 48 horas continúan pendientes.
+
+## 5. IDENTIDAD CORPORATIVA
+
+Utilizar obligatoriamente el logo original:
+
+dashboard/img/logo_pyp.png
+
+Ubicación en el PC:
+
+D:\promate\raspberry\SAMEE-WATER\dashboard\img\logo_pyp.png
+
+Características verificadas:
+
+- Formato PNG.
+- Dimensiones: 1448 × 1086 píxeles.
+- SHA-256:
+
+15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1
+
+No modificar el archivo original.
+
+Mostrar:
+
+- Logo PYP en la parte superior izquierda.
+- Nombre SAMEE-WATER.
+- Subtítulo: Sistema inteligente de gestión y medición de agua.
+- Identidad corporativa consistente en todas las páginas.
+- Pie de página con PYP Tecnología Electrónica S.A.S.
+- Referencia corporativa: www.pyptecnologia.com.
+
+Utilizar recursos gráficos locales.
+
+No depender de servicios CDN ni de Internet para cargar estilos, fuentes, iconos o librerías JavaScript.
+
+## 6. DASHBOARD PRINCIPAL
+
+Implementar una página inicial que muestre únicamente los medidores habilitados en la configuración.
+
+La cantidad de tarjetas debe ser completamente dinámica.
+
+Comportamiento:
+
+- Cero medidores: mensaje informativo.
+- Un medidor: una tarjeta.
+- Dos medidores: dos tarjetas contiguas.
+- Tres medidores: tres tarjetas.
+- Diez medidores: diez tarjetas.
+
+No mostrar tarjetas de medidores deshabilitados.
+
+No crear posiciones vacías.
+
+No codificar manualmente diez tarjetas.
+
+No limitar permanentemente la cantidad de medidores.
+
+Utilizar CSS Grid responsive.
+
+Cuando exista un único medidor, aprovechar adecuadamente el ancho disponible sin generar una tarjeta excesivamente grande.
+
+Cuando existan varios medidores, distribuirlos de forma ordenada y proporcional.
+
+### 6.1 Indicadores generales
+
+Mostrar:
+
+- Medidores habilitados.
+- Medidores con comunicación vigente.
+- Medidores con comunicación atrasada.
+- Medidores sin datos.
+- Consumo consolidado del período.
+- Última actualización.
+- Estado de disponibilidad de datos.
+
+No presentar un consumo consolidado definitivo cuando existan datos insuficientes.
+
+### 6.2 Tarjeta individual
+
+Cada tarjeta debe incluir:
+
+- Nombre configurable del apartamento o inmueble.
+- Identificador del medidor.
+- Icono de medidor de agua.
+- Lectura acumulada en m³.
+- Consumo del día.
+- Consumo del mes.
+- Consumo del año.
+- Costo del período, cuando esté disponible.
+- Minigráfica de consumo.
+- Última recepción.
+- Estado de comunicación.
+- Estado de batería, si existe información válida.
+- Estado de alarmas.
+- Botón Ver detalle.
+
+Cada tarjeta deberá permitir acceder a una página independiente del medidor.
+
+No utilizar datos inventados para completar los indicadores.
+
+Cuando no existan mediciones, mostrar:
+
+- Sin datos.
+- Esperando primera medición.
+- No disponible.
+
+No mostrar cero como sustituto de un dato inexistente.
+
+## 7. DASHBOARD INDIVIDUAL
+
+Implementar una página individual para cada medidor habilitado.
+
+Ruta propuesta:
+
+/medidores/{meter_id}
+
+Incluir un botón para regresar al dashboard principal.
+
+Organizar la página mediante tres pestañas:
+
+- Consumo.
+- Liquidación.
+- Diagnóstico.
+
+### 7.1 Pestaña Consumo
+
+Incluir indicadores de:
+
+- Lectura acumulada.
+- Consumo del período.
+- Consumo diario.
+- Consumo mensual.
+- Consumo anual.
+- Promedio diario.
+- Comparación con el período anterior.
+- Calidad y disponibilidad de datos.
+
+Incluir filtros Desde–Hasta con:
+
+- Fecha.
+- Hora.
+- Minutos.
+
+Proporcionar accesos rápidos:
+
+- Hoy.
+- Ayer.
+- Últimos siete días.
+- Este mes.
+- Mes anterior.
+- Este año.
+- Período personalizado.
+
+Preparar componentes gráficos para:
+
+- Lectura acumulada.
+- Consumo histórico.
+- Consumo diario.
+- Consumo mensual.
+- Consumo anual.
+- Comparación entre períodos.
+
+Las gráficas deben mostrar estados vacíos adecuados cuando no existan datos.
+
+No reconstruir históricos ni distribuir artificialmente el consumo entre horas.
+
+### 7.2 Pestaña Liquidación
+
+Diseñar una vista preliminar inspirada en la organización funcional del recibo de agua de la Empresa de Acueducto y Alcantarillado de Bogotá, conservando la identidad de PYP.
+
+No utilizar el logo de EAAB.
+
+No presentar el documento como factura oficial.
+
+Encabezado:
+
+- Logo PYP.
+- SAMEE-WATER.
+- Liquidación individual de consumo de agua.
+- Nombre del inmueble.
+- Apartamento.
+- Identificación del medidor.
+- Referencia interna.
+- Período de liquidación.
+- Fecha de expedición.
+
+Indicadores destacados:
+
+- Consumo del período en m³.
+- Total liquidado en COP.
+- Lectura anterior.
+- Lectura actual.
+- Número de días.
+- Consumo promedio diario.
+
+Gráfica histórica:
+
+- Últimos seis períodos mensuales.
+- Alternativamente, últimos tres períodos bimestrales.
+- Resaltar el período actual.
+- Comparación del consumo con períodos anteriores.
+
+Tabla económica:
+
+- Concepto.
+- Cantidad.
+- Unidad.
+- Tarifa unitaria.
+- Valor total.
+
+Conceptos previstos:
+
+- Consumo de acueducto.
+- Cargo fijo de acueducto.
+- Consumo de alcantarillado.
+- Cargo fijo de alcantarillado.
+- Otros cargos autorizados.
+- Ajustes.
+- Total.
+
+En esta fase no implementar el motor económico definitivo.
+
+Mostrar los campos económicos como no disponibles hasta contar con tarifas autorizadas y datos suficientes.
+
+Incluir una leyenda visible:
+
+Documento preliminar de visualización. No constituye una factura oficial de EAAB ni una liquidación definitiva de consumo.
+
+Preparar visualmente las acciones futuras:
+
+- Generar PDF.
+- Exportar Excel.
+- Exportar CSV.
+- Imprimir.
+
+No simular descargas ni acciones exitosas. Identificar las funcionalidades pendientes y mantener deshabilitados los botones no implementados.
+
+### 7.3 Pestaña Diagnóstico
+
+Mostrar cuando exista información verificable:
+
+- Modelo del medidor.
+- Identificador interno.
+- Estado de habilitación.
+- Última recepción.
+- Estado de comunicación.
+- Intervalo de transmisión configurado.
+- RSSI.
+- SNR.
+- Estado de batería.
+- Alarmas.
+- Calidad de timestamps.
+- Cobertura de mediciones.
+- Fuente de datos.
+
+El intervalo de transmisión de seis horas informado por el administrador continúa siendo provisional.
+
+No declarar que un medidor presenta una falla únicamente porque todavía no ha enviado información.
+
+## 8. INTEGRACIÓN PROVISIONAL CON DATOS REALES
+
+La FASE 02D no implementará todavía SQLite definitiva.
+
+Crear una capa de acceso a datos desacoplada y de solo lectura, que pueda ser sustituida posteriormente por la capa de persistencia de la FASE 03.
+
+Fuentes autorizadas:
+
+- Configuración de medidores existente.
+- Capturas JSONL generadas por SAMEE-WATER.
+
+Rutas:
+
+/etc/samee-water/medidores.yml
+
+/var/lib/samee-water/captures/
+
+Antes de implementar el lector, revisar el esquema real generado por el receptor MQTT.
+
+No inventar campos ni estructuras.
+
+Si existen capturas JSONL válidas, permitir visualizar exclusivamente información respaldada por esos registros.
+
+Si no existen capturas, mantener la interfaz funcional mostrando estados sin datos.
+
+### 8.1 Seguridad del lector provisional
+
+- Abrir archivos exclusivamente en modo lectura.
+- No modificar capturas.
+- No eliminar capturas.
+- No afectar la rotación de archivos.
+- Tolerar una última línea incompleta mientras el receptor escribe.
+- Gestionar archivos inexistentes.
+- Gestionar registros inválidos.
+- Evitar duplicación de registros.
+- Limitar lecturas y uso de memoria.
+- No cargar indiscriminadamente todos los archivos en cada solicitud.
+- No bloquear el receptor MQTT.
+- No realizar cálculos históricos no validados.
+
+La visualización provisional no constituye validación definitiva de la FASE 02C.
+
+## 9. ARQUITECTURA WEB
+
+Utilizar FastAPI como servidor web, con endpoints provisionales claramente identificados y versionados.
+
+Propuesta de estructura, adaptable a la organización existente:
+
+- dashboard/
+  - index.html
+  - img/
+  - css/
+  - js/
+  - vendor/
+
+- src/samee_water/web/
+  - app.py
+  - routes.py
+  - data_provider.py
+
+Reutilizar la estructura existente si resulta más adecuada.
+
+Implementar separación entre:
+
+- Presentación.
+- Rutas.
+- Validación de solicitudes.
+- Acceso provisional a datos.
+- Configuración.
+
+Rutas propuestas:
+
+GET /
+
+GET /medidores/{meter_id}
+
+GET /api/v0/medidores
+
+GET /api/v0/medidores/{meter_id}
+
+GET /api/v0/medidores/{meter_id}/lecturas
+
+GET /api/v0/estado
+
+GET /health
+
+Estas rutas corresponden exclusivamente al prototipo y no sustituyen la API definitiva de la FASE 05.
+
+Documentar las decisiones arquitectónicas.
+
+## 10. SERVICIO SYSTEMD INDEPENDIENTE
+
+Preparar:
+
+systemd/samee-water-web.service
+
+Características:
+
+- Servicio independiente del receptor MQTT.
+- Usuario sin privilegios de root.
+- Entorno virtual independiente o gestionado de forma compatible con el existente.
+- Directorio de trabajo explícito.
+- Reinicio automático ante fallos.
+- Registro en journald.
+- Acceso de solo lectura a configuraciones y capturas.
+- Sin acceso a credentials.env.
+- Sin necesidad de utilizar la API Key TTN.
+- Sin permisos para modificar la configuración MQTT.
+- Sin dependencias que reinicien o detengan los servicios del gateway.
+
+Puerto propuesto:
+
+8000
+
+Verificar disponibilidad del puerto antes del despliegue.
+
+El acceso deberá realizarse mediante:
+
+http://IP-DE-LA-RASPBERRY:8000
+
+Mantener acceso restringido al entorno de laboratorio.
+
+No publicar el servicio directamente en Internet.
+
+Mientras no exista autenticación y autorización definitiva, limitar la exposición del servicio. Documentar el acceso mediante túnel SSH como opción segura y los requisitos para habilitarlo posteriormente en la LAN.
+
+Preparar comandos de instalación, activación, comprobación y reversión.
+
+No instalar ni activar directamente el servicio en la Raspberry durante esta tarea.
+
+## 11. OPTIMIZACIÓN PARA RASPBERRY PI
+
+El equipo dispone de 2 GB de RAM y también ejecuta el gateway LoRaWAN.
+
+Evitar:
+
+- Frameworks frontend pesados.
+- Procesos web innecesarios.
+- Múltiples workers sin justificación.
+- Recargas completas frecuentes.
+- Consultas que recorran archivos completos repetidamente.
+- Dependencias innecesarias.
+- Consumo excesivo de memoria.
+
+Utilizar HTML, CSS y JavaScript nativo.
+
+Utilizar Chart.js local si resulta apropiado para las gráficas.
+
+Actualizar los indicadores automáticamente mediante consultas ligeras.
+
+Proponer inicialmente una actualización cada 60 segundos, configurable.
+
+No confundir la actualización de la interfaz con la frecuencia real de transmisión de los medidores.
+
+## 12. SEGURIDAD
+
+Implementar desde el prototipo:
+
+- Validación de identificadores de medidores.
+- Validación de fechas y períodos.
+- Prevención de acceso arbitrario a archivos.
+- Escape seguro de textos.
+- Protección frente a inyección HTML.
+- Límites de consultas.
+- Manejo adecuado de errores HTTP.
+- Exclusión de medidores deshabilitados en la API.
+- Protección de archivos privados.
+- Separación entre recursos estáticos y configuración privada.
+
+No exponer:
+
+- API Key TTN.
+- credentials.env.
+- mqtt.yml.
+- medidores.yml completo.
+- tarifas.yml.
+- Rutas privadas del sistema.
+- Trazas internas de excepciones.
+
+No implementar operaciones de escritura sobre medidores ni tarifas en esta fase.
+
+## 13. CRITERIOS DE ACEPTACIÓN
+
+### 13.1 Funcionales
+
+Verificar mediante pruebas reales en el PC:
+
+- Carga correcta de la página principal.
+- Logo original visible.
+- Navegación entre páginas.
+- Visualización de cero medidores.
+- Visualización de un medidor.
+- Visualización de dos medidores.
+- Visualización de cinco medidores.
+- Visualización de diez medidores.
+- Exclusión de medidores deshabilitados.
+- Medidor habilitado sin datos.
+- Medidor habilitado con comunicación atrasada.
+- Captura JSONL inexistente.
+- Captura JSONL válida mediante fixture.
+- Captura JSONL incompleta.
+- Captura JSONL inválida.
+- Acceso a medidor inexistente.
+- Acceso a medidor deshabilitado.
+- Filtros de fechas.
+- Vista preliminar de liquidación.
+- Pestaña de diagnóstico.
+
+Las pruebas con fixtures deberán identificarse expresamente como pruebas sintéticas.
+
+### 13.2 Visuales
+
+Verificar resoluciones:
+
+- 320 px.
+- 360 px.
+- 390 px.
+- 768 px.
+- 1024 px.
+- 1366 px.
+- 1920 px.
+
+Comprobar:
+
+- Ausencia de desplazamiento horizontal involuntario.
+- Legibilidad.
+- Proporciones correctas del logo.
+- Distribución dinámica de tarjetas.
+- Navegación táctil.
+- Presentación de tablas.
+- Estados vacíos.
+- Contraste visual.
+- Diseño profesional.
+
+Ejecutar pruebas con navegador real si las herramientas disponibles lo permiten.
+
+Guardar evidencias de capturas de pantalla.
+
+No afirmar que se realizaron pruebas visuales si no fueron ejecutadas.
+
+### 13.3 Regresión
+
+Ejecutar las 44 pruebas existentes del proyecto y las nuevas pruebas desarrolladas.
+
+Reportar:
+
+- Cantidad real de pruebas.
+- Aprobadas.
+- Fallidas.
+- Omitidas.
+- Tiempo de ejecución.
+- Versiones de Python utilizadas.
+
+No reducir ni eliminar pruebas existentes para obtener resultados favorables.
+
+## 14. EVIDENCIAS VISUALES
+
+Generar capturas reales del prototipo ejecutado en el PC, cuando exista disponibilidad de navegador automatizado.
+
+Entregar evidencias de:
+
+1. Dashboard general con un medidor.
+2. Dashboard general con dos medidores.
+3. Dashboard general con diez medidores.
+4. Dashboard individual de consumo.
+5. Liquidación preliminar tipo recibo EAAB.
+6. Diagnóstico.
+7. Visualización desde celular.
+8. Dashboard sin mediciones.
+
+Guardar las evidencias en un directorio de documentación apropiado.
+
+Identificar claramente las configuraciones sintéticas.
+
+No incluir credenciales, información privada ni tarifas reales en las capturas.
+
+## 15. DESPLIEGUE PROPUESTO
+
+Preparar el procedimiento completo para que el administrador pueda desplegar posteriormente la versión autorizada en la Raspberry.
+
+Incluir:
+
+- Actualización Git.
+- Instalación segura de dependencias nuevas.
+- Comprobación de puerto.
+- Verificación de permisos.
+- Instalación de systemd.
+- Activación del servicio web.
+- Consulta de logs.
+- Verificación del endpoint /health.
+- Obtención de la IP de la Raspberry.
+- Acceso desde el navegador.
+- Procedimiento de reversión.
+
+Garantizar que el procedimiento no requiera detener samee-water.service ni los servicios del gateway.
+
+## 16. PROTECCIÓN DE LA INFRAESTRUCTURA
+
+No modificar, detener ni reiniciar:
+
+- ttn-gateway.service.
+- lorawan-queue.service.
+- samee-water.service.
+- NetworkManager.service.
+- ModemManager.service.
+- ssh.service.
+- systemd-timesyncd.service.
+
+No modificar:
+
+- /opt/ttn-gateway.
+- /home/pi/lorawan_queue.
+- Configuración física RAK5146.
+- Configuración TTN.
+- Decodificador JavaScript TTN.
+- Configuración del Axioma.
+- Credenciales MQTT existentes.
+
+No reiniciar la Raspberry.
+
+La captura real de la FASE 02C debe continuar independientemente de la implementación web.
+
+## 17. BITÁCORA MAESTRA
+
+Actualizar exclusivamente la bitácora acumulativa:
+
+docs/bitacora/bitacora_maestra.md
+
+Incluir:
+
+- Prompt completo.
+- Rol.
+- Tarea.
+- Restricciones.
+- Arquitectura implementada.
+- Decisiones técnicas.
+- Archivos nuevos y modificados.
+- Código relevante implementado.
+- Comandos realmente ejecutados.
+- Resultados reales de las pruebas.
+- Evidencias visuales.
+- Limitaciones.
+- Dependencias futuras.
+- Procedimiento de despliegue.
+- Procedimiento de reversión.
+
+Actualizar los documentos técnicos relacionados cuando corresponda.
+
+No crear bitácoras paralelas.
+
+## 18. RESTRICCIONES GIT
+
+Todo desarrollo debe realizarse en el PC:
+
+D:\promate\raspberry\SAMEE-WATER
+
+Mantener la rama actual durante esta subfase, salvo que exista una restricción expresa en AGENTS.md.
+
+La Raspberry únicamente descargará versiones publicadas y autorizadas.
+
+No realizar commit ni push todavía.
+
+No integrar en main.
+
+No utilizar force push.
+
+No publicar:
+
+- Credenciales.
+- Tarifas reales.
+- Configuraciones privadas.
+- Capturas reales de medidores.
+- Información personal.
+
+Detenerse antes de publicar hasta recibir autorización directa del administrador.
+
+## 19. RESTRICCIONES DE ALCANCE
+
+No implementar todavía:
+
+- SQLite definitiva.
+- Migraciones de base de datos.
+- Reconstrucción definitiva de históricos.
+- Motor económico.
+- Facturación definitiva.
+- Generación definitiva de PDF.
+- API REST definitiva.
+- Administración de usuarios.
+- Integración AWS.
+
+No iniciar FASE 03.
+
+No declarar aprobada definitivamente FASE 02C.
+
+No inventar resultados.
+
+Todo resultado reportado debe proceder de una ejecución, prueba o evidencia identificable.
+
+## 20. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Auditoría del estado inicial.
+3. Arquitectura web implementada.
+4. Archivos nuevos y modificados.
+5. Dependencias incorporadas.
+6. Integración del logo PYP.
+7. Dashboard dinámico.
+8. Dashboard individual.
+9. Vista preliminar tipo recibo EAAB.
+10. Integración provisional con capturas JSONL.
+11. Seguridad.
+12. Optimización para Raspberry Pi.
+13. Resultados reales de pruebas.
+14. Evidencias visuales.
+15. Procedimiento de instalación.
+16. Procedimiento de activación systemd.
+17. Comandos para ingresar a la web.
+18. Procedimiento de reversión.
+19. Actualización de bitácora.
+20. Estado Git.
+21. Riesgos y pendientes.
+22. Dictamen técnico de FASE 02D.
+
+Finalizar con una versión candidata funcional en el PC, preparada para despliegue en Raspberry.
+
+No realizar commit ni push hasta recibir autorización posterior.
+
+### Evidencias y decisiones
+
+Se implementó un prototipo FastAPI v0, lector JSONL limitado y de solo lectura, recursos locales y unidad systemd web separada. La captura usa classification=reading, dev_eui, meter_id, received_local_utc y reading.volume_liters según el receptor existente; solo se expone una proyección. La configuración existente limita a diez medidores. No se calcula consumo ni tarifa, no se valida recepción real de FASE 02C ni se inicia FASE 03. Las capturas reales son privadas y no se usan en pruebas. El umbral de 24 h es provisional, no detecta una falla. Los permisos 0600 de capturas pueden impedir al usuario web separado leerlas; es un pendiente para despliegue.
+
+En Windows, Python 3.10.6 global con FastAPI 0.115.14, Uvicorn 0.34.3 y httpx 0.28.1: `PYTHONPATH=src; python -m unittest discover -s tests` ejecutó 49 pruebas en 7.058 s, OK, cero fallidas y omitidas; cinco nuevas pruebas web usan datos sintéticos. FastAPI no estaba instalado en los entornos virtuales 3.10 y 3.12; un intento de instalación se interrumpió sin completar. Los resultados no demuestran compatibilidad en Python 3.12 o Raspberry. Ver docs/fase02d_web.md para comandos propuestos de instalación y reversión, no ejecutados en Raspberry.
+
+### Verificaciones adicionales y evidencias visuales
+
+Con `.venv/Scripts/python.exe` Python 3.12.1 se ejecutaron por separado las 44 pruebas anteriores: decoder 15 en 0.009 s; perfiles 8 en 0.275 s; MQTT 20 en 4.091 s; importación 1 en 0.013 s; todas OK. La batería web no se ejecutó en 3.12 porque FastAPI no estaba instalado en ese entorno; no se afirma compatibilidad comprobada del prototipo en 3.12.
+
+Se ejecutaron Chrome headless y Uvicorn en localhost con configuraciones sintéticas. A 320, 360, 390, 768, 1024, 1366 y 1920 px el cálculo `document.documentElement.scrollWidth > innerWidth` devolvió false en la página general de diez medidores. Se generaron capturas sintéticas en docs/evidencias_02d/: uno sin datos, dos (respuesta API simulada), diez, móvil, consumo, liquidación y diagnóstico. Otra prueba de navegador confirmó que el acceso rápido Hoy completa las fechas, que el aviso preliminar es visible y que la pestaña Diagnóstico abre. No constituyen pruebas con mediciones reales ni de carga. No se probaron visualmente todos los criterios de accesibilidad, contraste o interacción táctil.
+
+Se mantiene pendiente verificar instalación independiente, permisos efectivos de las capturas 0600, servicio systemd y rendimiento en Raspberry. No se ha cerrado FASE 02C.
+
+Se incorporó `SAMEE_WEB_REFRESH_SECONDS` (10–3600, 60 por defecto) para controlar la actualización web y el caché. Tras ese cambio, `python -m unittest discover -s tests -p test_web_phase02d.py` en Python 3.10.6 ejecutó 5 pruebas en 0.855 s, OK. Las capturas del navegador se generaron antes de este último ajuste de intervalo; el cambio posterior no se sometió nuevamente a verificación visual. El prototipo no grafica históricos, no valida físicamente alarmas, no determina cobertura ni expone liquidaciones definitivas.
+
+## FASE 02D.1 — validación de candidata web
+
+### Prompt completo
+
+# SAMEE-WATER — FASE 02D.1: Validación y preparación del despliegue web en Raspberry
+
+## 1. ROL
+
+Actúa como arquitecto senior de software IoT, especialista en:
+
+- Python y FastAPI.
+- Linux Debian 12.
+- Raspberry Pi 4.
+- Systemd.
+- Seguridad y permisos POSIX.
+- ACL de Linux.
+- HTML, CSS y JavaScript.
+- Pruebas automatizadas.
+- Optimización de sistemas Edge Computing.
+- Git y aseguramiento de calidad.
+
+## 2. TAREA
+
+Resolver las observaciones técnicas de la FASE 02D y preparar una versión candidata del dashboard SAMEE-WATER para su despliegue en Raspberry.
+
+El objetivo inmediato es permitir al administrador ingresar a la web desde su computador, consultar los medidores habilitados, visualizar el dashboard individual y revisar la liquidación preliminar tipo EAAB.
+
+No iniciar FASE 03.
+
+No afectar la operación permanente del receptor MQTT.
+
+## 3. LECTURA OBLIGATORIA
+
+Leer:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- docs/arquitectura.md
+- docs/requisitos_dashboard.md
+- docs/fase02d_web.md
+- docs/instalacion_raspberry.md
+- docs/integracion_mqtt_ttn.md
+- docs/bitacora/bitacora_maestra.md
+
+Auditar los archivos nuevos y modificados correspondientes a FASE 02D.
+
+## 4. EVIDENCIAS DE LA FASE 02D
+
+Conservar los resultados realmente obtenidos:
+
+- 49 pruebas aprobadas en Python 3.10.6.
+- 44 pruebas anteriores aprobadas en Python 3.12.1.
+- Cinco pruebas web pendientes en Python 3.12.1.
+- Cinco pruebas web repetidas correctamente después del ajuste del intervalo de actualización.
+- Pruebas Chrome con diez medidores sintéticos.
+- Resoluciones verificadas: 320, 360, 390, 768, 1024, 1366 y 1920 px.
+- Sin desbordamiento horizontal detectado en esas pruebas.
+- Logo original PYP sin modificaciones.
+- Lector provisional JSONL de solo lectura.
+- Sin cálculos económicos definitivos.
+- Sin implementación SQLite.
+
+No presentar estas pruebas como validaciones ejecutadas en Raspberry.
+
+## 5. AUDITORÍA DE PERMISOS
+
+Revisar los permisos requeridos por:
+
+/etc/samee-water/medidores.yml
+
+/var/lib/samee-water/captures/
+
+/var/lib/samee-water/captures/uplinks.jsonl
+
+Archivos JSONL rotados.
+
+Considerar que samee-water.service utiliza:
+
+User=pi
+
+Group=pi
+
+UMask=0077
+
+Las capturas pueden tener permisos 0600 y los directorios 0700.
+
+El servicio web deberá tener una identidad sin privilegios de root, preferiblemente independiente del usuario pi.
+
+Evaluar alternativas:
+
+- Grupo dedicado con permisos restringidos.
+- ACL específicas de lectura.
+- ACL predeterminadas para nuevas capturas.
+- Proyección pública mínima de datos mediante un mecanismo desacoplado.
+- Otra alternativa técnicamente justificada.
+
+No asumir que una ACL predeterminada garantiza acceso a archivos nuevos cuando la aplicación crea archivos explícitamente con modo 0600.
+
+Revisar el código real de creación y rotación de capturas.
+
+La solución debe conservar el acceso de lectura después de crear o rotar archivos.
+
+Verificar que el usuario web:
+
+- Puede leer la información autorizada.
+- No puede modificar las capturas.
+- No puede eliminar las capturas.
+- No puede modificar medidores.yml.
+- No puede leer credentials.env.
+- No puede leer tarifas.yml.
+- No puede leer mqtt.yml.
+- No puede acceder arbitrariamente a archivos privados.
+
+No utilizar chmod 777.
+
+No hacer públicos los archivos JSONL.
+
+No ampliar indiscriminadamente los permisos del usuario pi.
+
+No modificar ni reiniciar el receptor MQTT actualmente desplegado.
+
+Si la solución requiere modificar el receptor o su unidad systemd, informar el bloqueo y presentar una alternativa desacoplada antes de ejecutar cambios.
+
+## 6. AUDITORÍA DEL SERVICIO WEB
+
+Revisar:
+
+systemd/samee-water-web.service
+
+Verificar:
+
+- Usuario y grupo.
+- Directorio de trabajo.
+- Entorno virtual.
+- ExecStart.
+- Reinicio automático.
+- Logging en journald.
+- Cierre controlado.
+- Protección de archivos.
+- NoNewPrivileges.
+- PrivateTmp.
+- ProtectSystem.
+- Restricciones de escritura.
+- Acceso independiente de las credenciales MQTT.
+
+Utilizar un único worker inicialmente.
+
+El servicio web debe funcionar independientemente de:
+
+- samee-water.service.
+- ttn-gateway.service.
+- lorawan-queue.service.
+
+No crear dependencias que puedan detener o reiniciar dichos servicios.
+
+Preparar un entorno virtual web independiente si ello permite evitar modificaciones en el entorno Python del receptor activo.
+
+## 7. ACCESO DESDE EL NAVEGADOR
+
+Puerto propuesto:
+
+8000
+
+Preparar dos modalidades:
+
+### Modalidad A: acceso seguro de laboratorio
+
+Escuchar inicialmente en:
+
+127.0.0.1:8000
+
+Acceder mediante túnel SSH desde Windows:
+
+ssh -N -L 8000:127.0.0.1:8000 pi@IP-RASPBERRY
+
+Abrir:
+
+http://127.0.0.1:8000
+
+### Modalidad B: acceso local LAN
+
+Documentar cómo habilitar posteriormente el acceso mediante:
+
+http://IP-RASPBERRY:8000
+
+Limitar el acceso a una red de laboratorio autorizada.
+
+No habilitar acceso público a Internet.
+
+No modificar automáticamente reglas de firewall ni configuración de red.
+
+No asumir que el puerto está disponible.
+
+Preparar comandos de comprobación de la disponibilidad del puerto.
+
+## 8. DASHBOARD
+
+Conservar todas las funcionalidades implementadas en FASE 02D.
+
+Verificar especialmente:
+
+- Logo PYP original.
+- Dashboard general.
+- Ventanas dinámicas.
+- Solo medidores habilitados.
+- Navegación individual.
+- Pestaña Consumo.
+- Pestaña Liquidación.
+- Pestaña Diagnóstico.
+- Filtros de fechas.
+- Actualización periódica.
+- Mensajes sin datos.
+- Liquidación preliminar tipo EAAB.
+
+No mostrar consumos ficticios en el despliegue real.
+
+No mostrar tarifas inventadas.
+
+No interpretar falta de datos como consumo cero.
+
+Verificar que una sola tarjeta tenga una presentación profesional y proporciones adecuadas.
+
+Mantener la configuración sintética separada de la configuración real.
+
+## 9. LECTOR JSONL
+
+Auditar el lector provisional existente.
+
+Verificar mediante pruebas:
+
+- Archivo inexistente.
+- Archivo vacío.
+- Última línea incompleta.
+- JSON inválido.
+- Lectura durante rotación.
+- Registros duplicados.
+- Medidor deshabilitado.
+- Identificador inexistente.
+- Límites de lectura.
+- Archivos grandes.
+- Timestamps inválidos.
+- Ausencia de campos opcionales.
+- Reinicios del contador.
+
+No reconstruir históricos sin evidencia suficiente.
+
+No calcular consumos definitivos mediante diferencias no validadas.
+
+Diferenciar lectura acumulada, consumo del período y ausencia de información.
+
+Evitar que una captura inválida provoque la caída del servicio web.
+
+## 10. PRUEBAS DE SOFTWARE
+
+Completar las pruebas web en Python 3.12.1.
+
+Instalar las dependencias necesarias únicamente en el entorno de desarrollo correspondiente.
+
+Ejecutar todas las pruebas existentes y nuevas en:
+
+- Python 3.10.6.
+- Python 3.12.1.
+
+Si existe un entorno Linux accesible en el PC, utilizarlo para comprobar permisos, ACL y sintaxis de la unidad systemd cuando sus capacidades lo permitan.
+
+No afirmar que una prueba en Windows valida permisos Linux.
+
+No afirmar que una prueba Linux simulada equivale a una prueba ejecutada en Raspberry.
+
+Preparar los comandos exactos para ejecutar las pruebas en Python 3.11.2 de Raspberry después de publicar.
+
+## 11. PRUEBAS VISUALES
+
+Completar las verificaciones pendientes:
+
+- Contraste.
+- Legibilidad.
+- Navegación por teclado.
+- Etiquetas accesibles.
+- Tamaño de controles táctiles.
+- Estados vacíos.
+- Navegación entre pestañas.
+- Diseño de liquidación individual.
+- Proporciones del logo.
+- Ausencia de desbordamientos.
+
+Repetir las capturas visuales después del último ajuste funcional.
+
+Guardar únicamente evidencias sintéticas.
+
+No publicar capturas reales de clientes o medidores.
+
+## 12. PREPARACIÓN DEL DESPLIEGUE
+
+Entregar comandos completos, ordenados y listos para copiar y pegar en Raspberry para:
+
+1. Verificar el estado actual de los tres servicios existentes.
+2. Actualizar Git mediante pull fast-forward.
+3. Verificar el hash publicado.
+4. Verificar el SHA-256 del logo PYP.
+5. Crear el entorno virtual web independiente.
+6. Instalar dependencias web.
+7. Crear el usuario web cuando corresponda.
+8. Configurar acceso restringido de lectura.
+9. Comprobar permisos efectivos.
+10. Ejecutar pruebas.
+11. Verificar disponibilidad del puerto 8000.
+12. Verificar la unidad systemd.
+13. Instalar la unidad web.
+14. Activar el servicio web.
+15. Verificar el endpoint /health.
+16. Consultar los logs.
+17. Abrir la web desde Windows.
+18. Verificar que el receptor MQTT permanece operativo.
+19. Medir consumo de RAM y CPU.
+20. Revertir exclusivamente el despliegue web si existe algún fallo.
+
+Los comandos deben indicar las condiciones que obligan al administrador a detener el procedimiento.
+
+No ejecutar directamente estos comandos en la Raspberry.
+
+## 13. PROTECCIÓN DE INFRAESTRUCTURA
+
+No modificar, detener ni reiniciar:
+
+- samee-water.service.
+- ttn-gateway.service.
+- lorawan-queue.service.
+- NetworkManager.service.
+- ModemManager.service.
+- ssh.service.
+- systemd-timesyncd.service.
+
+No modificar:
+
+- RAK5146.
+- /opt/ttn-gateway.
+- /home/pi/lorawan_queue.
+- TTN.
+- Configuración física del medidor.
+- Credenciales MQTT.
+
+No reiniciar la Raspberry.
+
+## 14. BITÁCORA MAESTRA
+
+Actualizar:
+
+docs/bitacora/bitacora_maestra.md
+
+Incluir:
+
+- Prompt completo.
+- Auditoría de FASE 02D.
+- Solución de permisos propuesta.
+- Justificación técnica.
+- Código relevante.
+- Comandos ejecutados.
+- Resultados reales.
+- Evidencias visuales.
+- Procedimiento de despliegue.
+- Procedimiento de reversión.
+- Riesgos pendientes.
+
+Actualizar docs/fase02d_web.md cuando corresponda.
+
+No crear bitácoras paralelas.
+
+## 15. RESTRICCIONES GIT
+
+Todo desarrollo se realiza exclusivamente en el PC:
+
+D:\promate\raspberry\SAMEE-WATER
+
+Rama:
+
+feature/fase02-mqtt-ttn
+
+No realizar commit ni push hasta recibir autorización directa posterior.
+
+No integrar en main.
+
+No utilizar force push.
+
+No publicar secretos ni configuraciones privadas.
+
+La Raspberry solamente descargará versiones autorizadas.
+
+## 16. RESTRICCIONES DE ALCANCE
+
+No implementar:
+
+- SQLite definitiva.
+- Reconstrucción definitiva de históricos.
+- API REST definitiva.
+- Motor económico.
+- Facturación definitiva.
+- Gestión definitiva de usuarios.
+- Integración AWS.
+
+No iniciar FASE 03.
+
+No declarar aprobada definitivamente FASE 02C.
+
+No inventar resultados.
+
+## 17. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Observaciones de FASE 02D resueltas.
+3. Solución de permisos.
+4. Verificación de aislamiento de credenciales.
+5. Auditoría systemd.
+6. Archivos modificados.
+7. Resultados reales de las pruebas.
+8. Evidencias visuales.
+9. Procedimiento completo de despliegue.
+10. Acceso web desde Windows.
+11. Consumo esperado y limitaciones.
+12. Procedimiento de reversión.
+13. Actualización de bitácora.
+14. Estado Git.
+15. Riesgos pendientes.
+16. Dictamen de aptitud para despliegue de laboratorio.
+
+Detenerse antes de commit y push.
+
+El objetivo de esta subfase es dejar preparada una versión que permita abrir la web de SAMEE-WATER desde la Raspberry sin interrumpir el receptor MQTT.
+
+### Auditoría de permisos y arquitectura
+
+El receptor crea capturas con os.open(..., 0600), usa UMask 0077 y rota con os.replace; ACL predeterminadas no garantizan lectura para otra identidad. Se preparó proyección desacoplada de campos mínimos desde un proceso oneshot pi con grupo samee-web, temporizador de 60 s y reemplazo atómico de archivo 0640 en directorio 0750 pi:samee-web. Web independiente samee-web lee solamente la proyección con caducidad 180 s y tiene InaccessiblePaths para /etc/samee-water y capturas. El proyector no contiene ni exporta raw MQTT, DevEUI, credenciales ni tarifas y usa InaccessiblePaths para credentials.env, mqtt.yml y tarifas.yml. Esto requiere validar acceso real en Raspberry y el efecto de los directorios padres; no se han cambiado servicios del receptor. El resultado de prueba Windows no valida permisos POSIX. El acceso por WSL a la lista de distribuciones devolvió acceso denegado; no se afirma prueba Linux.
+
+### Resultados de FASE 02D.1
+
+Se instalaron FastAPI 0.115.14, Uvicorn 0.34.3 y httpx 0.28.1 en `.venv310` y `.venv` mediante pip. `PYTHONPATH=src; .venv310/Scripts/python.exe -m unittest discover -s tests` ejecutó 51 pruebas en 9.606 s, OK, código 0; `.venv/Scripts/python.exe -m unittest discover -s tests` ejecutó 51 en 9.852 s, OK, código 0, respectivamente Python 3.10.6 y 3.12.1. Las pruebas nuevas usan registros sintéticos. Una tentativa intermedia deshabilitó logging globalmente para abreviar salida: 5 pruebas assertLogs fallaron en cada versión; se corrigió el comando y se repitió sin deshabilitar logs. Una tentativa previa con Select-Object mostró 51 OK en ambas versiones, pero PowerShell devolvió código 1 al tratar stderr nativo; la repetición directa anterior terminó con código 0.
+
+Chrome headless con configuración sintética de un medidor: sin desbordamiento horizontal en 320, 360, 390, 768, 1024, 1366 y 1920 px; logo object-fit contain; foco inicial de teclado en enlace, dos etiquetas de fecha y pestañas de 44 px. Capturas posteriores al cambio de intervalo: docs/evidencias_02d1/. Se probaron pestañas; no se efectuó auditoría completa de contraste ni navegación accesible. WSL devolvió acceso denegado al enumerar distribuciones: no se hicieron pruebas Linux ni systemd-analyze.
+
+La proyección es un diseño separado, no validado en Raspberry ni con permisos POSIX reales. Falta probar aislamiento real del usuario web, rotación concurrente y unidad systemd en Linux; el procedimiento propuesto y reversión están en docs/fase02d_web.md. Sin cambios ni reinicios del receptor, sin commit ni push; FASE 02C no se declara aprobada.
+
+## FASE 02D.2 — publicación de candidata de laboratorio
+
+### Prompt completo
+
+# SAMEE-WATER — FASE 02D.2: Publicación de versión candidata y despliegue web de laboratorio
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en Raspberry Pi, Debian 12, Python, FastAPI, systemd, seguridad POSIX, Git y aseguramiento de calidad.
+
+## TAREA
+
+Publicar la versión candidata correspondiente a las fases 02D y 02D.1 y entregar los comandos definitivos para que el administrador pueda instalar, verificar y visualizar SAMEE-WATER desde el navegador.
+
+La publicación de esta candidata no constituye aprobación definitiva de su funcionamiento en Raspberry.
+
+## 1. LECTURA OBLIGATORIA
+
+Leer y respetar:
+
+- AGENTS.md
+- prompt.md
+- codexrules.md
+- docs/arquitectura.md
+- docs/requisitos_dashboard.md
+- docs/fase02d_web.md
+- docs/instalacion_raspberry.md
+- docs/bitacora/bitacora_maestra.md
+
+Revisar todos los cambios pendientes de las fases 02D y 02D.1.
+
+## 2. EVIDENCIAS EXISTENTES
+
+Conservar los resultados obtenidos:
+
+- Python 3.10.6: 51 pruebas aprobadas en 9,606 segundos.
+- Python 3.12.1: 51 pruebas aprobadas en 9,852 segundos.
+- Pruebas web realizadas con datos sintéticos.
+- Chrome headless verificado en siete resoluciones.
+- Logo original PYP conservado.
+- Dashboard dinámico implementado.
+- Dashboard individual implementado.
+- Liquidación preliminar tipo EAAB implementada.
+- Proyección mínima de datos implementada.
+- Actualización cada 60 segundos.
+- Caducidad de la proyección después de 180 segundos.
+
+No presentar estas evidencias como pruebas ejecutadas en Raspberry.
+
+Registrar que WSL no estuvo disponible para validar permisos POSIX y systemd.
+
+## 3. AUDITORÍA FINAL ANTES DE PUBLICAR
+
+Revisar especialmente:
+
+- Separación entre receptor MQTT, proyector y servicio web.
+- Identidades de ejecución.
+- Permisos de lectura y escritura.
+- Aislamiento de credenciales.
+- Directorios de trabajo.
+- Entorno virtual web.
+- Dependencias.
+- Unidades systemd nuevas.
+- Límites de memoria y lectura.
+- Manejo de capturas inexistentes o incompletas.
+- Manejo de rotación concurrente.
+- Caducidad de la proyección.
+- Validación de identificadores de medidores.
+
+Verificar que la proyección se publique de forma atómica, evitando que el servicio web lea archivos parcialmente escritos.
+
+Verificar que el proceso web no pueda modificar la proyección ni su directorio.
+
+Revisar que el proyector no incluya secretos, credenciales, configuraciones privadas completas ni campos innecesarios.
+
+No introducir modificaciones adicionales de alcance salvo que sean necesarias para corregir un defecto crítico identificado.
+
+## 4. AUTORIZACIÓN DE PUBLICACIÓN
+
+Autorizo expresamente realizar commit y push de los archivos correspondientes a las fases 02D y 02D.1.
+
+Repositorio:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama autorizada:
+
+feature/fase02-mqtt-ttn
+
+Último hash publicado informado:
+
+1ecbe936dcda7ae44744ca9bed8a82b56b9ad70a
+
+Antes de publicar:
+
+- Ejecutar git status.
+- Revisar git diff.
+- Revisar archivos sin seguimiento.
+- Ejecutar git diff --check.
+- Revisar los archivos candidatos.
+- Verificar ausencia de secretos.
+- Verificar exclusión de configuraciones privadas.
+- Verificar exclusión de capturas reales.
+- Verificar exclusión de entornos virtuales.
+- Verificar exclusión de archivos temporales.
+- Verificar las evidencias visuales sintéticas.
+- Verificar el hash del logo original.
+- Agregar exclusivamente archivos relacionados con las fases autorizadas.
+
+No utilizar git add indiscriminadamente.
+
+Ejecutar nuevamente las pruebas si se modifica código funcional durante la auditoría.
+
+Realizar commit y push sin fuerza.
+
+Verificar coincidencia del hash local y remoto.
+
+No integrar en main.
+
+## 5. PREPARACIÓN DE DESPLIEGUE EN RASPBERRY
+
+Entregar los comandos reales y completos, organizados en bloques pequeños, listos para copiar y pegar.
+
+No utilizar rutas, nombres de unidades ni nombres de módulos inventados. Obtenerlos del código implementado.
+
+### Bloque A. Comprobación inicial
+
+Verificar:
+
+- Estado de samee-water.service.
+- Estado de ttn-gateway.service.
+- Estado de lorawan-queue.service.
+- Estado de Git.
+- Espacio disponible.
+- RAM disponible.
+- Temperatura.
+- Disponibilidad del puerto 8000.
+
+### Bloque B. Actualización Git
+
+- Descargar la rama autorizada mediante pull fast-forward.
+- Verificar el nuevo hash publicado.
+- Verificar el estado limpio del repositorio.
+- Verificar el SHA-256 del logo.
+
+### Bloque C. Dependencias
+
+- Crear o preparar el entorno virtual exclusivo para la web.
+- Instalar las dependencias web necesarias.
+- No modificar el entorno virtual del receptor MQTT activo.
+- Comprobar FastAPI y Uvicorn en Python 3.11.2.
+- Ejecutar la batería completa de pruebas.
+
+### Bloque D. Usuarios y permisos
+
+- Crear la identidad samee-web si corresponde.
+- Configurar los directorios de proyección.
+- Comprobar permisos y propietarios.
+- Verificar acceso del proyector a las fuentes autorizadas.
+- Verificar acceso del usuario web a la proyección.
+- Verificar que el usuario web no pueda modificar la proyección.
+- Verificar que el usuario web no pueda leer credentials.env.
+- Verificar que el usuario web no pueda leer mqtt.yml.
+- Verificar que el usuario web no pueda leer tarifas.yml cuando exista.
+- Verificar que el usuario web no pueda leer las capturas privadas originales.
+
+No mostrar el contenido de archivos sensibles durante las comprobaciones.
+
+No otorgar al usuario web pertenencia a grupos privilegiados.
+
+### Bloque E. Validación systemd
+
+Identificar las unidades realmente implementadas para el proyector y el servidor web.
+
+Ejecutar systemd-analyze verify.
+
+Comprobar usuarios, grupos, rutas, permisos, restricciones y dependencias.
+
+No instalar unidades que presenten errores.
+
+### Bloque F. Activación
+
+Preparar los comandos de instalación y activación exclusivamente de los servicios nuevos.
+
+Comprobar:
+
+- Generación inicial de la proyección.
+- Estado del proyector.
+- Estado del servicio web.
+- Endpoint /health.
+- API provisional.
+- Carga del logo.
+- Dashboard con el medidor realmente habilitado.
+
+No utilizar datos sintéticos en la configuración real.
+
+### Bloque G. Acceso desde Windows
+
+Entregar dos modalidades:
+
+1. Acceso seguro mediante túnel SSH.
+2. Acceso directo mediante IP local, únicamente cuando las condiciones de aislamiento de la LAN lo permitan.
+
+Utilizar como opción inicial preferente el túnel SSH.
+
+Comando de referencia:
+
+ssh -N -L 8000:127.0.0.1:8000 pi@IP-RASPBERRY
+
+Dirección del navegador:
+
+http://127.0.0.1:8000
+
+Documentar cómo obtener la IP real de la Raspberry.
+
+No exponer públicamente el servicio web.
+
+### Bloque H. Verificación de recursos
+
+Medir:
+
+- Consumo de RAM del proyector.
+- Consumo de RAM del servidor web.
+- CPU.
+- Temperatura.
+- Latencia del endpoint /health.
+- Estado de los servicios existentes.
+
+Comparar las mediciones obtenidas con la situación previa cuando sea posible.
+
+### Bloque I. Reversión
+
+Entregar comandos para detener y deshabilitar exclusivamente los servicios web y de proyección nuevos.
+
+No eliminar las capturas MQTT.
+
+No modificar ni detener el receptor existente.
+
+## 6. CRITERIOS DE ACEPTACIÓN EN RASPBERRY
+
+El despliegue será aprobado para laboratorio únicamente cuando se compruebe:
+
+- Dependencias instaladas.
+- Pruebas ejecutadas correctamente.
+- Unidades systemd válidas.
+- Proyección generada correctamente.
+- Permisos efectivos verificados.
+- Credenciales aisladas.
+- Servicio web activo.
+- Endpoint /health operativo.
+- Logo original visible.
+- Dashboard con el medidor habilitado.
+- Navegación individual correcta.
+- Liquidación preliminar visible.
+- Estados sin datos correctos.
+- Receptor MQTT sin interrupciones.
+- Servicios del gateway activos.
+- Uso de recursos aceptable.
+
+La visualización de consumos reales seguirá pendiente hasta recibir capturas válidas.
+
+## 7. PROTECCIÓN DE INFRAESTRUCTURA
+
+No modificar, detener ni reiniciar:
+
+- samee-water.service.
+- ttn-gateway.service.
+- lorawan-queue.service.
+- NetworkManager.service.
+- ModemManager.service.
+- ssh.service.
+- systemd-timesyncd.service.
+
+No modificar RAK5146, TTN, la configuración física del Axioma ni las credenciales existentes.
+
+No reiniciar la Raspberry.
+
+No ejecutar directamente el despliegue en Raspberry desde Codex. El administrador ejecutará los comandos entregados.
+
+## 8. BITÁCORA MAESTRA
+
+Actualizar:
+
+docs/bitacora/bitacora_maestra.md
+
+Incluir:
+
+- Prompt completo.
+- Auditoría final.
+- Archivos publicados.
+- Pruebas realmente ejecutadas.
+- Evidencias.
+- Hash de publicación.
+- Procedimiento de despliegue.
+- Procedimiento de reversión.
+- Riesgos pendientes.
+
+Publicar también la actualización documental de la evidencia de publicación.
+
+No crear bitácoras paralelas.
+
+## 9. RESTRICCIONES
+
+- No iniciar FASE 03.
+- No implementar SQLite definitiva.
+- No implementar facturación definitiva.
+- No implementar tarifas reales.
+- No inventar consumos.
+- No inventar resultados.
+- No declarar aprobado el despliegue web sin evidencias de Raspberry.
+- No declarar aprobada definitivamente FASE 02C.
+
+## 10. FORMATO DE ENTREGA
+
+1. Resumen ejecutivo.
+2. Auditoría final.
+3. Archivos publicados.
+4. Pruebas realizadas.
+5. Hash final local y remoto.
+6. Estado Git.
+7. Comandos de despliegue en Raspberry, bloques A hasta I.
+8. Dirección de acceso web.
+9. Procedimiento de reversión.
+10. Actualización de bitácora.
+11. Riesgos y pendientes.
+12. Dictamen técnico.
+
+El objetivo inmediato es permitir que el administrador abra SAMEE-WATER desde el navegador y visualice el dashboard corporativo sin afectar el receptor MQTT existente.
+
+### Auditoría previa
+
+Rama feature/fase02-mqtt-ttn; `git status --short --branch`, `git diff --check`, `git diff --stat` y `git ls-files --others --exclude-standard` revisados. Exclusiones confirmadas con `git check-ignore -v` para ambos entornos virtuales, configuración privada, capturas y .env. `Get-FileHash -Algorithm SHA256 dashboard/img/logo_pyp.png` confirmó 15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1. Búsqueda de patrones de credenciales conocidas en 20 archivos de texto revisados: cero coincidencias; no garantiza detectar todos los secretos. Las capturas visuales se generaron con medidores sintéticos.
+
+El proyector usa tempfile en el mismo directorio, chmod 0640 y os.replace para sustituir atómicamente; filtra campos y medidores habilitados. La web usa samee-web, ruta de proyección y restricciones InaccessiblePaths; el proyector usa pi:samee-web y timer. Los permisos efectivos, concurrencia con rotación y unidades no se validaron en Linux ni Raspberry; WSL devolvió acceso denegado. El procedimiento y reversión están en docs/fase02d_web.md y deben detenerse ante discrepancias. La aprobación del despliegue y FASE 02C siguen pendientes. Se conservan los resultados de 51 pruebas por versión documentados anteriormente; no se alteró código funcional en esta auditoría.

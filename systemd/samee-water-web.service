@@ -1,0 +1,24 @@
+[Unit]
+Description=SAMEE-WATER laboratory web prototype
+After=network.target
+
+[Service]
+Type=simple
+User=samee-web
+Group=samee-web
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+Environment=SAMEE_WEB_PROJECTION=/var/lib/samee-water-web/meters.json
+ExecStart=/home/pi/SAMEE-WATER/.venv-web/bin/uvicorn samee_water.web.app:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=-/etc/samee-water -/var/lib/samee-water/captures
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

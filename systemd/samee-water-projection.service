@@ -1,0 +1,17 @@
+[Unit]
+Description=SAMEE-WATER minimal read-only projection
+
+[Service]
+Type=oneshot
+User=pi
+Group=samee-web
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+ExecStart=/home/pi/SAMEE-WATER/.venv-web/bin/python -m samee_water.web.projection
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/samee-water-web
+InaccessiblePaths=-/etc/samee-water/credentials.env -/etc/samee-water/mqtt.yml -/etc/samee-water/tarifas.yml
