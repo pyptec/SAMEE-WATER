@@ -1,6 +1,6 @@
 # SAMEE-WATER
 
-Inicialización de una plataforma local de telemedición y liquidación de agua. Esta fase solo proporciona estructura y documentación; no recibe ni procesa mediciones. El desarrollo se realiza en `D:\promate\raspberry\SAMEE-WATER`, en el PC. La Raspberry actualizará el código mediante `git pull` una vez desplegado.
+Plataforma local de telemedición y liquidación de agua en desarrollo. Actualmente incluye estructura y decodificación offline; no recibe mediciones desde la red. El desarrollo se realiza en `D:\promate\raspberry\SAMEE-WATER`, en el PC. La Raspberry actualizará el código mediante `git pull` una vez desplegado.
 
 La meta inicial es administrar hasta diez medidores configurables, con históricos y liquidaciones individuales. Consulte [arquitectura](docs/arquitectura.md) y [bitácora maestra](docs/bitacora/bitacora_maestra.md).
 
@@ -15,3 +15,11 @@ $env:PYTHONPATH = "src"
 ```
 
 `.env.example` contiene únicamente nombres y valores no secretos; las credenciales se suministrarán mediante variables de entorno. No hay conexión MQTT ni servicios en esta fase.
+
+## Fase 01: decoder offline
+
+`samee_water.decoders.axioma_w1` ofrece `decode(bytes, f_port)` y `decode_base64(texto, f_port)`; `samee_water.decoders.ttn.normalize` acepta ApplicationUp directo o envuelto en `data`. Los resultados conservan payload, timestamps y advertencias. Consulte [protocolo y discrepancia de alarmas](docs/protocolo_axioma_w1.md) antes de usar cualquier resultado. Todavía no se implementa ingesta, persistencia ni liquidación.
+
+## Fase 01A: perfiles y configuración
+
+PyYAML se usa con `SafeLoader` estricto para validar `config/medidores.example.yml`, con diez posiciones sintéticas y deshabilitadas. Instale dependencias en el entorno local con `python -m pip install -e .`. La configuración real es privada; `config/private/` está ignorado. Cada medidor selecciona explícitamente un perfil al invocar el decoder o normalizador; el perfil legado por omisión conserva el comportamiento de FASE 01. Un intervalo `null` indica no confirmado. Los perfiles no están validados físicamente. Consulte [protocolo](docs/protocolo_axioma_w1.md).

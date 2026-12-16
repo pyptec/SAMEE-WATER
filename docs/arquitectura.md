@@ -23,3 +23,7 @@ Secretos por entorno, fuera de Git; no registrar datos sensibles innecesarios. A
 ## Compatibilidad y decisiones pendientes
 
 El esqueleto usa biblioteca estándar compatible con Python 3.10 y 3.12; 3.11 es el objetivo de despliegue y debe verificarse en Raspberry Pi OS ARM. Las futuras versiones de dependencias deben probarse en ambas plataformas antes de fijarlas; la compatibilidad de este esqueleto no demuestra la de toda la arquitectura. Pendientes: semántica de payload y alarmas, relojes, límites de sesión para deduplicación, fronteras, tarifas, permisos y ensayo de restauración.
+
+## Requisitos permanentes de tarifas privadas
+
+Las tarifas reales se administrarán exclusivamente mediante YAML privado fuera de Git; ubicación propuesta de producción: `/etc/samee-water/tarifas.yml`. Solo PYP tendrá autorización de escritura y el servicio de liquidación tendrá permisos restringidos de lectura; los clientes no podrán modificarlas. Cada medidor tendrá asignación independiente y cada tarifa fechas de vigencia. Cada liquidación conservará una copia inmutable de las tarifas aplicadas. No emitir liquidaciones definitivas si faltan tarifas o lecturas suficientes; la ausencia de datos nunca equivale a consumo cero. Estos son requisitos, aún no implementados.

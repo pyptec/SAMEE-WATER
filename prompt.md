@@ -26,3 +26,7 @@ Fixture real minimizado en `tests/fixtures/axioma_uplink.json`. Formato observad
 
 ## Formato de entrega por fase
 Rol, tarea, alcance, criterios de aceptación, plan, archivos, comandos ejecutados, resultados reales, pruebas, riesgos, pendientes y estado Git. Añadir prompt íntegro y evidencias a bitácora acumulativa. Detenerse al final y esperar autorización para siguiente fase.
+
+## Requisitos permanentes de tarifas privadas
+
+Las tarifas reales se administrarán exclusivamente mediante YAML privado fuera de Git; ubicación propuesta de producción: `/etc/samee-water/tarifas.yml`. Solo PYP tendrá autorización de escritura y el servicio de liquidación tendrá permisos restringidos de lectura; los clientes no podrán modificarlas. Cada medidor tendrá asignación independiente y cada tarifa fechas de vigencia. Cada liquidación conservará una copia inmutable de las tarifas aplicadas. No emitir liquidaciones definitivas si faltan tarifas o lecturas suficientes; la ausencia de datos nunca equivale a consumo cero. Estos son requisitos, aún no implementados.

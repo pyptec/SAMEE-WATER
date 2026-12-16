@@ -1,0 +1,82 @@
+# Ejemplo sintético: no representa instalaciones ni perfiles reales.
+meters:
+  - id: meter-01
+    name: Medidor de ejemplo 01
+    dev_eui: "0000000000000001"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-02
+    name: Medidor de ejemplo 02
+    dev_eui: "0000000000000002"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-03
+    name: Medidor de ejemplo 03
+    dev_eui: "0000000000000003"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-04
+    name: Medidor de ejemplo 04
+    dev_eui: "0000000000000004"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-05
+    name: Medidor de ejemplo 05
+    dev_eui: "0000000000000005"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-06
+    name: Medidor de ejemplo 06
+    dev_eui: "0000000000000006"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-07
+    name: Medidor de ejemplo 07
+    dev_eui: "0000000000000007"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-08
+    name: Medidor de ejemplo 08
+    dev_eui: "0000000000000008"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-09
+    name: Medidor de ejemplo 09
+    dev_eui: "0000000000000009"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
+  - id: meter-10
+    name: Medidor de ejemplo 10
+    dev_eui: "000000000000000A"
+    model: QALCOSONIC_W1
+    enabled: false
+    profile: LEGACY_TTN
+    historical_interval_seconds: null
+    f_port: 100
