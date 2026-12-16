@@ -5058,3 +5058,490 @@ Antes del commit, `git diff --cached --check` terminó sin errores. Se revisaron
 `git commit -m "Implement MQTT receiver and Raspberry Pi laboratory deployment"` creó el commit `8a6b8035a2cc7bc2192342248a58f4c335b4133b` con los 19 archivos listados por el índice auditado. `git push -u origin feature/fase02-mqtt-ttn` finalizó con código 0 y creó la rama remota. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron el mismo hash `8a6b8035a2cc7bc2192342248a58f4c335b4133b`; `git status --short --branch` indicó rama sincronizada. Este registro se incorporará mediante el commit documental adicional expresamente autorizado, cuyo hash se consultará en Git. No se integró main.
 
 Los comandos revisables de instalación, configuración, validación y reversión están en `docs/instalacion_raspberry.md`; la prueba real en Raspberry y la autorización posterior de systemd permanecen pendientes. No se accedió al gateway ni se inició FASE 03.
+
+## FASE 02C — preparación de operación continua de laboratorio
+
+### Prompt íntegro
+
+# SAMEE-WATER — FASE 02C: Despliegue continuo de laboratorio y validación real MQTT
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en Raspberry Pi, Linux Debian, Python, LoRaWAN, MQTT TLS, systemd, Git y sistemas industriales de telemedición.
+
+## TAREA
+
+Consolidar las evidencias reales de instalación y comunicación MQTT de SAMEE-WATER en Raspberry Pi y preparar su funcionamiento continuo como servicio de laboratorio.
+
+Respetar íntegramente AGENTS.md, prompt.md, codexrules.md y la metodología establecida desde la FASE 00.
+
+## 1. EVIDENCIAS REALES
+
+Repositorio:
+
+https://github.com/pyptec/SAMEE-WATER.git
+
+Rama:
+
+feature/fase02-mqtt-ttn
+
+Versión instalada:
+
+093d41dba5fd39b82f034b4e1192c2fd1f24f028
+
+Entorno:
+
+- Hostname: rak-gateway.
+- Raspberry Pi 4 de 2 GB.
+- Debian 12 Bookworm.
+- Python 3.11.2.
+- Paho MQTT 2.1.0.
+- PyYAML 6.0.5.
+- 44 pruebas ejecutadas correctamente en Raspberry.
+- Tiempo de ejecución: 2.864 segundos.
+- RAM disponible: 1.6 GiB.
+- RAM utilizada: 192 MiB.
+- Temperatura CPU: 50.1 °C.
+- SWAP utilizada: 0 bytes.
+
+El repositorio fue clonado correctamente y el hash instalado coincide con el publicado.
+
+Los servicios ttn-gateway.service y lorawan-queue.service continúan activos y habilitados.
+
+El puerto UDP 127.0.0.1:1700 permanece operativo.
+
+## 2. VALIDACIÓN MQTT REAL
+
+La primera prueba reportó:
+
+- DNS/TCP/TLS: TLS_OK.
+- CONNACK rechazado.
+- Reintentos automáticos operativos.
+
+El administrador generó una nueva API Key desde la integración MQTT de TTN para la aplicación medidor-agua-jp.
+
+La segunda prueba obtuvo:
+
+- Fecha: 16 de diciembre de 2026.
+- Hora UTC: 20:34:32.
+- TLS_OK.
+- CONNACK aceptado.
+- SUBACK aceptado.
+- QoS 0.
+- Diez medidores configurados.
+- Un medidor habilitado.
+
+No registrar ni solicitar la API Key real.
+
+La autenticación y suscripción MQTT reales quedan aprobadas.
+
+La recepción y decodificación de uplinks reales mediante SAMEE-WATER todavía permanecen pendientes.
+
+## 3. INTERVALO DE TRANSMISIÓN
+
+El administrador informa que el Axioma posiblemente transmite cada seis horas.
+
+Esta frecuencia se considera provisional hasta verificarla mediante paquetes consecutivos o documentación de configuración del dispositivo.
+
+No asumir que corresponde al intervalo mínimo permitido por el fabricante.
+
+No confundir intervalo de transmisión LoRaWAN con intervalo de registro histórico de los deltas.
+
+Modificar el criterio de laboratorio:
+
+- Captura inicial: 24 horas.
+- Prueba de estabilidad: mínimo 48 horas.
+- Objetivo mínimo: dos uplinks reales correctamente decodificados.
+- Objetivo esperado en 48 horas: aproximadamente ocho uplinks si se confirma la periodicidad de seis horas.
+
+No declarar pérdidas de paquetes únicamente por ausencia de mensajes dentro de una ventana de 60 minutos.
+
+## 4. DESPLIEGUE SYSTEMD DE LABORATORIO
+
+Auditar la unidad existente:
+
+systemd/samee-water.service
+
+Verificar:
+
+- Ejecución continua sin límite de duración.
+- Usuario sin privilegios de root.
+- Entorno virtual independiente.
+- EnvironmentFile privado.
+- Reinicio automático ante fallos.
+- Recuperación de conexión MQTT.
+- Renovación de suscripción tras reconexión.
+- Registro en journald.
+- Cierre controlado mediante SIGTERM.
+- Permisos efectivos.
+- Protección de archivos.
+- Directorio persistente de capturas.
+- Independencia respecto al RAK5146.
+
+Mantener el directorio:
+
+/home/pi/SAMEE-WATER/
+
+Configuración privada:
+
+/etc/samee-water/
+
+Credenciales:
+
+/etc/samee-water/credentials.env
+
+Capturas:
+
+/var/lib/samee-water/captures/
+
+Entregar los comandos exactos para guardar la API Key sin eco, sin incluirla en el historial de comandos y con permisos restrictivos.
+
+No sobrescribir credenciales existentes sin autorización.
+
+Evitar ejecutar simultáneamente el receptor manual y el servicio systemd.
+
+El administrador autoriza preparar el despliegue permanente de laboratorio, manteniendo pendiente la aprobación definitiva de recepción y reconexión.
+
+## 5. CAPACIDAD Y MONITOREO
+
+Preparar comandos de supervisión para:
+
+- Estado del servicio.
+- Conexión MQTT.
+- CONNACK y SUBACK.
+- Uplinks recibidos.
+- Decodificaciones.
+- Capturas JSONL.
+- Errores de almacenamiento.
+- Reconexiones.
+- Consumo de memoria.
+- CPU.
+- Temperatura.
+- Espacio disponible.
+
+Configurar un resumen de estado cada 300 segundos, si la implementación y configuración existentes lo permiten.
+
+Revisar la política de rotación existente sin eliminar las capturas actuales.
+
+No garantizar ausencia de pérdida de datos con MQTT QoS 0.
+
+## 6. PROTECCIÓN DE LA INFRAESTRUCTURA
+
+No modificar, detener ni reiniciar:
+
+- ttn-gateway.service.
+- lorawan-queue.service.
+- NetworkManager.service.
+- ModemManager.service.
+- ssh.service.
+- systemd-timesyncd.service.
+
+No modificar /opt/ttn-gateway.
+
+No modificar /home/pi/lorawan_queue.
+
+No modificar TTN, el JavaScript del decodificador ni la configuración física del Axioma.
+
+Mantener documentada la anomalía temporal de rxpk.time sin intervenirla.
+
+No reiniciar la Raspberry.
+
+## 7. BITÁCORA MAESTRA
+
+Actualizar:
+
+docs/bitacora/bitacora_maestra.md
+
+Incluir:
+
+- Prompt completo.
+- Evidencias reales entregadas por el administrador.
+- Instalación de la versión candidata.
+- Resultados de las 44 pruebas en Linux ARM.
+- Versiones reales de dependencias.
+- Rechazo inicial de CONNACK.
+- Solución mediante nueva API Key.
+- CONNACK y SUBACK exitosos.
+- Intervalo de transmisión provisional.
+- Ajuste de criterios de laboratorio.
+- Procedimiento systemd.
+- Riesgos y limitaciones.
+- Pruebas pendientes.
+
+No crear bitácoras paralelas.
+
+## 8. RESTRICCIONES
+
+- Todo cambio de código se realiza en el PC.
+- La Raspberry solamente descarga y ejecuta código autorizado.
+- No realizar commit ni push sin autorización directa posterior.
+- No integrar en main.
+- No modificar el gateway RAK5146.
+- No publicar secretos.
+- No inventar resultados.
+- No implementar SQLite definitiva.
+- No implementar API REST.
+- No implementar dashboard.
+- No implementar facturación.
+- No iniciar FASE 03.
+
+Si la unidad systemd existente cumple los requisitos, no introducir cambios innecesarios en el código.
+
+## 9. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Auditoría de evidencias reales.
+3. Validación de instalación Raspberry.
+4. Validación MQTT.
+5. Auditoría de systemd.
+6. Cambios estrictamente necesarios.
+7. Comandos completos de despliegue.
+8. Configuración segura de credenciales.
+9. Comandos de supervisión.
+10. Procedimiento de reversión.
+11. Resultados de pruebas realmente ejecutadas.
+12. Actualización de bitácora.
+13. Estado Git.
+14. Riesgos y pendientes.
+15. Dictamen independiente del despliegue de laboratorio y de la recepción real.
+
+No declarar aprobada la recepción real sin disponer de uplinks capturados mediante SAMEE-WATER.
+
+Detenerse antes de commit y push hasta recibir autorización directa.
+
+### Evidencias aportadas por el administrador, no ejecutadas por Codex
+
+Se informa que la Raspberry ejecuta Debian 12, Python 3.11.2, Paho 2.1.0 y PyYAML 6.0.5 con versión SAMEE-WATER 093d41dba5fd39b82f034b4e1192c2fd1f24f028, y 44 pruebas exitosas en 2.864 s. Se informan RAM, temperatura, swap y estado operativo de gateway/cola y UDP 1700 en el prompt. Codex no accedió a la Raspberry ni verificó independientemente los datos.
+
+Primera prueba informada: TLS_OK y CONNACK rechazado; el administrador generó una nueva clave, cuyo contenido no fue solicitado ni registrado. Segunda prueba informada: 16-12-2026 20:34:32 UTC, TLS_OK, CONNACK y SUBACK aceptados, QoS 0, diez medidores configurados y uno habilitado. Autenticación y suscripción se consideran aceptadas según reporte del administrador. Recepción, decodificación y captura de uplinks mediante SAMEE-WATER, reconexión real, instalación y operación systemd continúan pendientes.
+
+El administrador informa posible transmisión cada seis horas: hipótesis no confirmada ni equivalente al intervalo de deltas. La captura inicial propuesta es de 24 h, estabilidad mínima de 48 h, al menos dos uplinks reales; ocho en 48 h es expectativa condicional, no prueba de pérdida. Anomalía rxpk.time previamente informada sigue sin causa confirmada y sin intervenir.
+
+### Auditoría y trabajo realizados desde el PC
+
+`git status --short --branch` inicialmente limpio en feature/fase02-mqtt-ttn, HEAD `093d41dba5fd39b82f034b4e1192c2fd1f24f028`. Lectura de instrucciones, unidad y documentación. Se ejecutó `PYTHONPATH=src` con `.venv/Scripts/python.exe -m unittest discover -s tests`: 44 pruebas OK en 3.947 s, Python 3.12.1; y `.venv310/Scripts/python.exe -m unittest discover -s tests`: 44 pruebas OK en 3.497 s, Python 3.10.6. Son pruebas offline.
+
+La unidad usa `User=pi`, venv independiente, EnvironmentFile, reinicio ante fallos, journald, SIGTERM, UMask y ProtectSystem; no incluye duración máxima ni depende del gateway. Su capacidad de ejecución real y los permisos efectivos no se han verificado por Codex. La línea versionada usa intervalo 60 s; se preparó en docs/instalacion_raspberry.md un drop-in local que cambia únicamente ExecStart a 300 s, sin sobrescribir unidad, override o credenciales existentes. Se requieren las comprobaciones del administrador. EnvironmentFile se lee por root y la clave pasa al entorno del proceso pi; el aislamiento frente a otros procesos de la misma identidad y root no está garantizado.
+
+Se actualizó docs/instalacion_raspberry.md con comandos de control del receptor manual, creación segura sin eco de credentials.env solo si falta, instalación sin sobrescritura, drop-in, seguimiento y reversión limitada al servicio SAMEE-WATER; docs/integracion_mqtt_ttn.md registra la evidencia reportada y el nuevo criterio. No se cambió código ni unidad systemd ni configuraciones privadas. `bash -n` de Git Bash verificó 12 bloques bash de la guía, 0 errores de sintaxis; no ejecutó esos comandos ni valida semántica o permisos Linux. `git diff --check` no informó errores de espacios, solo advertencias LF/CRLF. No hubo conexión real, commit, push ni cambios en RAK, TTN o Raspberry. FASE 03 no iniciada.
+
+### Unidad revisada, sin cambios
+
+```ini
+[Unit]
+Description=SAMEE-WATER MQTT laboratory receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+EnvironmentFile=/etc/samee-water/credentials.env
+ExecStart=/home/pi/SAMEE-WATER/.venv/bin/python -m samee_water.ingestion --mqtt /etc/samee-water/mqtt.yml --meters /etc/samee-water/medidores.yml --status-interval-seconds 60
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/samee-water
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## FASE 02C — cierre documental y requisitos del dashboard
+
+### Prompt completo
+
+# SAMEE-WATER — FASE 02C: Cierre documental y actualización de requisitos del dashboard
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en Python, Linux, Raspberry Pi, MQTT TLS, SQLite, FastAPI, diseño de dashboards industriales y Git.
+
+## TAREA
+
+Cerrar documentalmente la preparación de la FASE 02C e incorporar los nuevos requisitos de visualización aprobados por el administrador.
+
+Leer y respetar íntegramente AGENTS.md, prompt.md, codexrules.md y la bitácora maestra.
+
+### 1. Estado de FASE 02C
+
+Conservar las evidencias obtenidas hasta el momento:
+
+- Instalación Raspberry aprobada.
+- 44 pruebas aprobadas en Python 3.11.2.
+- 44 pruebas aprobadas en Python 3.10.6.
+- 44 pruebas aprobadas en Python 3.12.1.
+- CONNACK real aceptado.
+- SUBACK real aceptado.
+- Unidad systemd preparada.
+- Doce bloques Bash verificados sintácticamente.
+- Preparación del resumen periódico de 300 segundos mediante drop-in.
+- Recepción real de uplinks pendiente.
+- Reconexión real pendiente.
+- Activación systemd pendiente de evidencias del administrador.
+
+No declarar ejecutadas operaciones que únicamente fueron documentadas.
+
+### 2. Nuevo requisito obligatorio del dashboard
+
+El administrador modifica el requisito anterior de mostrar siempre diez ventanas.
+
+El dashboard deberá mostrar exclusivamente los medidores habilitados en la configuración privada.
+
+Comportamiento esperado:
+
+- Un medidor habilitado: una ventana.
+- Dos medidores habilitados: dos ventanas contiguas.
+- Tres medidores habilitados: tres ventanas.
+- Diez medidores habilitados: diez ventanas.
+- Cero medidores habilitados: mensaje informativo sin tarjetas vacías.
+
+No mostrar medidores deshabilitados, posiciones sintéticas ni espacios reservados.
+
+La cantidad de ventanas debe determinarse dinámicamente a partir de los medidores habilitados.
+
+No utilizar listas de tarjetas codificadas manualmente.
+
+Diferenciar habilitación administrativa y estado de comunicación.
+
+Un medidor habilitado que deje de transmitir debe permanecer visible, indicando comunicación atrasada o ausencia de datos.
+
+### 3. Diseño corporativo
+
+Incorporar el logo original de PYP Tecnología Electrónica S.A.S.
+
+Buscar el recurso corporativo autorizado disponible en el proyecto o solicitarlo al administrador si no existe.
+
+No inventar ni rediseñar el logo.
+
+Almacenar los recursos gráficos localmente.
+
+Mostrar el nombre comercial SAMEE-WATER.
+
+Implementar posteriormente una distribución responsive mediante CSS Grid.
+
+Las ventanas deben aprovechar el espacio disponible y organizarse automáticamente según la cantidad de medidores y el tamaño de pantalla.
+
+### 4. Información de cada ventana
+
+Prever:
+
+- Nombre configurable del apartamento o inmueble.
+- Identificador del medidor.
+- Lectura acumulada.
+- Consumo diario, mensual y anual.
+- Costo del período.
+- Minigráfica histórica.
+- Última recepción.
+- Estado de comunicación.
+- Batería.
+- Alarmas verificadas.
+- Acceso al dashboard individual.
+
+El costo deberá calcularse posteriormente utilizando las tarifas YAML privadas.
+
+No presentar ausencia de datos como consumo cero.
+
+### 5. Arquitectura
+
+Conservar servicios independientes:
+
+- ttn-gateway.service
+- lorawan-queue.service
+- samee-water.service
+- samee-water-web.service, futuro.
+
+Mantener la configuración técnica y económica privada.
+
+El dashboard deberá obtener los medidores habilitados mediante la futura API.
+
+No exponer directamente los YAML privados al navegador.
+
+### 6. Criterios de aceptación futuros
+
+Preparar criterios de prueba para configuraciones con:
+
+- Cero medidores habilitados.
+- Un medidor habilitado.
+- Dos medidores habilitados.
+- Cinco medidores habilitados.
+- Diez medidores habilitados.
+- Medidores habilitados sin recepción.
+- Medidores deshabilitados.
+- Cambios de configuración.
+- Diferentes resoluciones de pantalla.
+
+No implementar todavía el dashboard ni iniciar la FASE 03.
+
+### 7. Documentación
+
+Actualizar los documentos de arquitectura y planificación correspondientes.
+
+Agregar el presente prompt completo a:
+
+docs/bitacora/bitacora_maestra.md
+
+No crear bitácoras paralelas.
+
+Conservar las evidencias de la FASE 02C y registrar este cambio de requisitos.
+
+### 8. RESTRICCIONES
+
+- No modificar el receptor MQTT si no es necesario.
+- No modificar RAK5146.
+- No modificar lorawan_queue.
+- No modificar TTN.
+- No publicar credenciales ni tarifas reales.
+- Todo desarrollo, commit y push se realiza desde el PC.
+- La Raspberry solamente descarga versiones autorizadas.
+- No inventar resultados.
+- No iniciar FASE 03.
+
+### 9. AUTORIZACIÓN GIT
+
+Autorizo expresamente realizar el commit y push de las actualizaciones documentales de la FASE 02C y los nuevos requisitos del dashboard.
+
+Publicar exclusivamente en:
+
+feature/fase02-mqtt-ttn
+
+Verificar que no existan secretos entre los archivos publicados.
+
+Comprobar que el hash local y remoto coincidan.
+
+No integrar en main ni utilizar force push.
+
+### 10. FORMATO DE ENTREGA
+
+1. Resumen ejecutivo.
+2. Documentos actualizados.
+3. Requisitos definitivos del dashboard.
+4. Criterios de aceptación.
+5. Resultados de verificaciones realizadas.
+6. Commit y push.
+7. Hash local y remoto.
+8. Confirmación de actualización de bitácora.
+9. Riesgos y pendientes.
+10. Dictamen de FASE 02C.
+
+Mantener pendiente la aprobación definitiva hasta recibir las evidencias reales de systemd, uplinks y reconexión.
+
+### Revisión documental
+
+Se actualizan prompt.md y docs/arquitectura.md y se crea docs/requisitos_dashboard.md: tarjetas dinámicas para medidores habilitados, privacidad, servicios independientes y criterios de aceptación futuros. La búsqueda de archivos gráficos y nombres de logo dentro del proyecto, excluyendo entornos, Git y capturas, no identificó un recurso gráfico corporativo; se solicita al administrador el original autorizado. No se implementó dashboard ni API ni se inició FASE 03. Se conservan los cambios documentales de laboratorio y las evidencias previamente registradas: conexión y suscripción comunicadas por el administrador; uplinks, reconexión y operación systemd pendientes de evidencia.
+
+### Verificaciones del cierre documental
+
+`git diff --check` terminó correctamente; Git informó únicamente avisos de conversión LF/CRLF. `git check-ignore -v .env config/tarifas.yml captures/test.jsonl` confirmó las tres exclusiones. Una búsqueda en los seis documentos candidatos de patrones de claves TTN nnsxs, tokens GitHub y cabeceras de claves privadas obtuvo cero coincidencias; esto no garantiza detección de todos los secretos posibles. No se repitieron pruebas de software porque los cambios de este cierre son documentales; los resultados previos están detallados arriba y los de Raspberry fueron comunicados por el administrador. La búsqueda de recursos gráficos en el árbol del proyecto no encontró logo original.

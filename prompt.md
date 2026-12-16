@@ -17,7 +17,7 @@ Fixture real minimizado en `tests/fixtures/axioma_uplink.json`. Formato observad
 ## Requisitos funcionales
 - Ingesta MQTT con reconexión, validación, deduplicación, almacenamiento raw y cuarentena de paquetes desconocidos; no asignar automáticamente medidores desconocidos a clientes.
 - Lecturas y alarmas por medidor, calidad y cobertura; reconstrucción histórica solo tras validación documental y experimental.
-- Dashboard de 10 posiciones configurables, últimas lecturas, estado comunicación y alarmas, gráficas horarias/diarias/mensuales/anuales, selector desde/hasta.
+- Dashboard dinámico con una tarjeta por medidor habilitado, sin posiciones vacías ni dispositivos deshabilitados; medidores habilitados sin comunicación permanecen visibles con su estado. Ver `docs/requisitos_dashboard.md` para contenido, diseño y criterios futuros.
 - Liquidación por diferencia de lecturas acumuladas válidas, litros y m³; fechas reales de frontera, promedio diario, histórico, tarifas independientes, cargos y total COP. Sin datos suficientes mostrar pendiente, no cero. Borrador y emisión auditada, PDF individual y lote, exportaciones CSV/XLSX. Tarifas reales no definidas; no inventarlas.
 - Autenticación y permisos antes de exposición en red; no exponer datos personales o secretos.
 

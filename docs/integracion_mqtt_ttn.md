@@ -44,3 +44,7 @@ El proceso informa inicio, CONNACK/SUBACK, desconexiones, lecturas, capturas y r
 ## Candidata FASE 02B
 
 Los registros son JSON con timestamps UTC y resumen periódico; la captura nueva guarda separadamente tiempos MQTT local, TTN, medidor y gateway disponibles. El administrador informa TLS 1.3 desde Raspberry y un desfase creciente de rxpk.time; no se ha comprobado conexión MQTT ni causa del desfase. Consulte instalación, capacidad, separación de evidencias y reversión en [instalación Raspberry](instalacion_raspberry.md).
+
+## FASE 02C: evidencia comunicada
+
+El administrador informa TLS_OK, CONNACK y SUBACK reales aceptados el 16-12-2026 20:34:32 UTC tras reemplazar una clave rechazada. No se recibió aún un uplink mediante SAMEE-WATER. La transmisión de seis horas es provisional y no determina el intervalo de deltas. La captura de laboratorio pasa a 24 horas iniciales y al menos 48 horas de estabilidad, con resumen de servicio de 300 segundos mediante drop-in revisable. Véase [procedimiento 02C](instalacion_raspberry.md#fase-02c-operación-continua-de-laboratorio).

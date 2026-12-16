@@ -1,5 +1,7 @@
 # Preparación revisable de laboratorio en Raspberry Pi
 
+**Actualización FASE 02C:** la instalación y autenticación comunicadas por el administrador están resumidas al final. El procedimiento histórico de FASE 02B con ventana de 60 minutos queda sustituido por una captura inicial de 24 horas y seguimiento mínimo de 48 horas; no vuelva a clonar ni reconfigure lo existente sin revisarlo.
+
 **No ejecutado por Codex.** Estos comandos son para el operador después de autorizar y publicar la rama candidata. No instalan ni inician automáticamente el servicio. No tocar `/opt/ttn-gateway`, servicios RAK, GPIO, SPI, red ni TTN; no enviar downlinks. Confirmar que `pi` existe y que `/home/pi` es su hogar; adaptar rutas y el archivo unitario si no es así.
 
 ## Inspección previa, sin cambios
@@ -158,3 +160,120 @@ Es una prueba propuesta y no ejecutada. Una reanudación manual de un proceso nu
 ## Reversión controlada
 
 Si se instaló después de autorización, `sudo systemctl stop samee-water.service` y, si corresponde, `sudo systemctl disable samee-water.service`. Confirmar `systemctl is-active ttn-gateway.service lorawan-queue.service` y consultar `sudo journalctl -u samee-water.service -n 100`. Conservar código, YAML, credenciales y capturas para revisión; no borrar bases ni cambiar RAK o lorawan_queue. Cualquier eliminación posterior requiere un procedimiento revisado.
+
+## FASE 02C: operación continua de laboratorio
+
+El administrador informa instalación de `093d41dba5fd39b82f034b4e1192c2fd1f24f028`, 44 pruebas aprobadas en Raspberry/Python 3.11.2 y autenticación real: TLS_OK, CONNACK y SUBACK aceptados el 16-12-2026 a las 20:34:32 UTC. Codex no ejecutó esas pruebas ni accedió a la Raspberry. La primera clave recibió CONNACK rechazado; se informa que una nueva clave resolvió la autenticación. No hay todavía uplinks capturados ni reconexión real validada.
+
+La unidad versionada funciona continuamente sin `--duration-seconds`, usa usuario `pi`, venv propio, EnvironmentFile privado, `Restart=on-failure`, `RestartSec=10`, journald, SIGTERM, UMask 0077, ProtectSystem y capturas persistentes. La reconexión y resuscripción están implementadas y probadas offline; su eficacia real está pendiente. `pi` podría tener sudo; root y procesos autorizados de la misma cuenta podrían acceder al entorno. Revisar permisos efectivos, journal y propiedad antes de habilitar. La unidad no depende de RAK ni accede a SPI, GPIO o UDP 1700; no detener servicios existentes.
+
+### Preparación, sin duplicar el receptor manual
+
+Ejecutar en la Raspberry por el administrador. Si ya existe un proceso manual que usa este Client ID, detenerlo de forma controlada con Ctrl+C en su propia consola y confirmar que terminó; no matar otros procesos ni tocar el gateway. `pgrep` devuelve solo PIDs:
+
+```bash
+cd /home/pi/SAMEE-WATER && git rev-parse HEAD && git status --short --branch
+pgrep -f 'python.*-m samee_water[.]ingestion' || echo 'Sin receptor manual detectado'
+systemctl is-active ttn-gateway.service lorawan-queue.service
+systemctl is-enabled ttn-gateway.service lorawan-queue.service
+ss -lun | grep ':1700'
+sudo test -r /etc/samee-water/mqtt.yml && sudo test -r /etc/samee-water/medidores.yml
+sudo -u pi test -r /etc/samee-water/mqtt.yml && sudo -u pi test -w /var/lib/samee-water/captures && echo 'Acceso pi a YAML y capturas: OK'
+```
+
+No iniciar el servicio si sigue activo un receptor con el mismo Client ID. Verificar que el hash de código corresponde a la versión aprobada para la prueba. Estas comprobaciones son propuestas, no resultados ejecutados por Codex.
+
+### Credencial privada sin eco y sin sobrescritura
+
+Si el archivo ya existe, no mostrar su contenido ni cambiarlo; revisar propietario, permisos y vigencia con el administrador. Si no existe, la siguiente entrada no aparece en la línea de comandos ni en el historial. La clave se transmite por una tubería a un archivo creado con noclobber; no se imprime.
+
+```bash
+if sudo test -e /etc/samee-water/credentials.env; then
+  echo 'credentials.env ya existe: conservar y revisar permisos'
+else
+  read -r -s -p 'API Key TTN autorizada: ' TTN_API_KEY; echo
+  case "$TTN_API_KEY" in
+    ''|*[!A-Za-z0-9._-]*) echo 'Formato no admitido; archivo no creado' ;;
+    *) if printf 'TTN_API_KEY=%s\n' "$TTN_API_KEY" | sudo sh -c 'umask 077; set -C; cat > /etc/samee-water/credentials.env'; then
+         echo 'Archivo creado'
+       else
+         echo 'No se creó el archivo; detenerse y revisar'
+       fi ;;
+  esac
+  unset TTN_API_KEY
+fi
+sudo stat -c '%a %U:%G %n' /etc/samee-water/credentials.env
+```
+
+El archivo debe ser `root:root` y `0600`; si no lo es, detenerse y resolver con el administrador, sin imprimir la clave. systemd lee el archivo como root y entrega la variable al proceso `pi`. La clave no debe aparecer en Git, logs, parámetros ni bitácora.
+
+### Instalar unidad y resumen de 300 segundos
+
+La unidad publicada usa 60 segundos. La configuración ya admite 300 segundos: este drop-in solo cambia la línea de arranque, sin modificar el código o el archivo versionado. No sobrescribe una unidad o drop-in existentes; si alguno existe, detenerse y revisarlo con el administrador. Estos comandos preparan y habilitan solo SAMEE-WATER, después de terminar el proceso manual y verificar los permisos:
+
+```bash
+if pgrep -f 'python.*-m samee_water[.]ingestion' >/dev/null; then
+  echo 'Receptor SAMEE-WATER detectado: detenerlo de forma controlada antes de continuar'; false
+else
+  echo 'Sin receptor SAMEE-WATER detectado'
+fi &&
+sudo systemd-analyze verify /home/pi/SAMEE-WATER/systemd/samee-water.service &&
+if sudo test -e /etc/systemd/system/samee-water.service; then
+  echo 'Unidad existente: revisar antes de continuar'; false
+else
+  sudo sh -c 'umask 022; set -C; cat > /etc/systemd/system/samee-water.service' < /home/pi/SAMEE-WATER/systemd/samee-water.service
+fi &&
+sudo install -d -o root -g root -m 0755 /etc/systemd/system/samee-water.service.d &&
+if sudo test -e /etc/systemd/system/samee-water.service.d/laboratorio.conf; then
+  echo 'Drop-in existente: revisar antes de continuar'; false
+else
+  sudo sh -c 'umask 022; set -C; cat > /etc/systemd/system/samee-water.service.d/laboratorio.conf' <<'UNIT'
+[Service]
+ExecStart=
+ExecStart=/home/pi/SAMEE-WATER/.venv/bin/python -m samee_water.ingestion --mqtt /etc/samee-water/mqtt.yml --meters /etc/samee-water/medidores.yml --status-interval-seconds 300
+UNIT
+fi &&
+sudo systemctl daemon-reload &&
+sudo systemctl enable --now samee-water.service &&
+sudo systemctl status samee-water.service --no-pager
+```
+
+Si falla una operación encadenada, detenerse y revisar; no reintentar sobrescribiendo archivos. Tras iniciar, comprobar que solo hay un cliente SAMEE-WATER y que RAK y la cola continúan activos:
+
+```bash
+pgrep -f 'python.*-m samee_water[.]ingestion'
+systemctl is-active ttn-gateway.service lorawan-queue.service
+ss -lun | grep ':1700'
+```
+
+### Seguimiento 24–48 horas
+
+La transmisión de seis horas es una hipótesis informada por el administrador, no una medición del intervalo de deltas. Mantener captura inicial 24 horas y estabilidad al menos 48 horas; objetivo mínimo: dos uplinks reales correctamente decodificados. Aproximadamente ocho en 48 horas es una expectativa condicional, no una garantía. No declarar pérdida por ausencia en 60 minutos ni concluir que faltan paquetes solo por conteo con QoS 0.
+
+```bash
+sudo systemctl status samee-water.service --no-pager
+sudo journalctl -u samee-water.service --since '24 hours ago' --no-pager
+sudo journalctl -u samee-water.service -f
+# En otra consola, inspeccionar CONNACK, SUBACK, uplinks, reconexiones y errores:
+sudo journalctl -u samee-water.service --since '48 hours ago' --no-pager | grep -E 'CONNACK|SUBACK|Uplink|Decodific|Reconex|descart|failed|fallid'
+ls -lh /var/lib/samee-water/captures/
+du -sh /var/lib/samee-water/captures/
+df -h /var
+receiver_pid=$(systemctl show --value -p MainPID samee-water.service); test "$receiver_pid" != 0 && ps -p "$receiver_pid" -o pid,%cpu,%mem,rss,etime
+free -h
+vcgencmd measure_temp
+systemctl is-active ttn-gateway.service lorawan-queue.service
+```
+
+Para revisar un registro solo en una consola autorizada: `tail -n 1 /var/lib/samee-water/captures/uplinks.jsonl`. El journal y las capturas contienen identificadores y mediciones; no publicar su contenido completo. La política existente limita a cuatro archivos de 8 MiB como máximo y elimina el más antiguo al rotar; verificar espacio y preservar las capturas actuales, sin borrarlas. Las métricas y capturas reales se registrarán solo cuando existan. Mantener sin corregir la anomalía rxpk.time informada.
+
+### Reversión
+
+```bash
+sudo systemctl stop samee-water.service
+sudo systemctl disable samee-water.service
+systemctl is-active ttn-gateway.service lorawan-queue.service
+ss -lun | grep ':1700'
+```
+
+No borrar YAML, claves, unidades, capturas ni bases de datos automáticamente. La prueba posterior de reconexión debe afectar solo el socket del propio receptor y demostrar un nuevo SUBACK; hasta entonces la reconexión real permanece pendiente.

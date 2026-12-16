@@ -35,3 +35,9 @@ Receptor Paho TLS, cola acotada y worker desacoplado entregan a interfaz Sink; c
 ## Protección de infraestructura existente
 
 Según el administrador, el packet forwarder y lorawan_queue operan independientemente. SAMEE-WATER recibe MQTT desde TTN sin acceder a UDP 1700, SPI, GPIO ni a la base de datos del proxy. El desfase creciente de rxpk.time reportado requiere investigación separada; se conservan timestamps originales y no se sustituye el tiempo del medidor por el del gateway.
+
+## Dashboard futuro y separación de servicios
+
+La futura API proporcionará al dashboard los medidores administrativamente habilitados; el navegador no accederá a YAML técnicos ni económicos privados. El dashboard generará dinámicamente una tarjeta por medidor habilitado, también si no comunica, e indicará el estado y la falta de datos. Sin habilitados mostrará un mensaje informativo. CSS Grid responsive organizará las tarjetas sin espacios reservados. Los requisitos y pruebas futuras están en [requisitos del dashboard](requisitos_dashboard.md); nada de ello se implementa en esta fase.
+
+Se mantienen independientes `ttn-gateway.service`, `lorawan-queue.service` y `samee-water.service`; `samee-water-web.service` es un servicio futuro, todavía no implementado. Las tarifas privadas se usan en el servidor para el cálculo futuro, sin exponer los YAML al navegador.
