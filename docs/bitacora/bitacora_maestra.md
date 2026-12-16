@@ -5549,3 +5549,456 @@ Se actualizan prompt.md y docs/arquitectura.md y se crea docs/requisitos_dashboa
 ### Publicación documental
 
 `git diff --cached --check` finalizó correctamente; los seis archivos preparados fueron prompt.md, docs/arquitectura.md, docs/requisitos_dashboard.md, docs/bitacora/bitacora_maestra.md, docs/instalacion_raspberry.md y docs/integracion_mqtt_ttn.md. `git commit -m "Document phase 02C and dynamic dashboard requirements"` creó `c1686cf6559e60664a2acbfd6e674d2c50468118`; `git push origin feature/fase02-mqtt-ttn` finalizó con código 0. `git rev-parse HEAD` y `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` devolvieron ese mismo hash. Esta anotación constituye un commit documental adicional; su hash final se informa al administrador tras verificarlo. No se integró main ni se utilizó force push.
+
+## Actualización documental: dashboard y liquidación individual
+
+### Prompt íntegro
+
+# SAMEE-WATER — Actualización de requisitos del dashboard y liquidación individual
+
+## ROL
+
+Actúa como arquitecto senior de software IoT, especialista en diseño UX/UI, telemedición de agua, FastAPI, SQLite, JavaScript, generación de documentos PDF y sistemas de liquidación de consumos.
+
+## TAREA
+
+Actualizar los requisitos funcionales, visuales y arquitectónicos de SAMEE-WATER conforme a las nuevas instrucciones del administrador.
+
+Respetar íntegramente AGENTS.md, prompt.md, codexrules.md y la metodología establecida desde la FASE 00.
+
+## 1. IDENTIDAD CORPORATIVA
+
+El administrador suministró la ubicación del logo original de PYP:
+
+D:\promate\raspberry\SAMEE-WATER\dashboard\img\logo_pyp.png
+
+Ruta relativa al repositorio:
+
+dashboard/img/logo_pyp.png
+
+Verificar mediante comandos reales:
+
+- Existencia del archivo.
+- Formato.
+- Dimensiones.
+- Integridad mediante SHA-256.
+- Estado dentro de Git.
+
+Conservar el archivo original.
+
+No rediseñar, alterar las proporciones ni sustituir el logo.
+
+Utilizarlo posteriormente en:
+
+- Dashboard general.
+- Dashboard individual.
+- Liquidaciones PDF.
+- Reportes.
+- Pantalla de inicio de sesión.
+
+Los recursos gráficos deben funcionar localmente sin depender de Internet.
+
+## 2. DASHBOARD GENERAL
+
+Mantener los requisitos previamente aprobados:
+
+- Mostrar exclusivamente medidores habilitados.
+- Una ventana por cada medidor.
+- Distribución dinámica mediante CSS Grid.
+- Adaptación a escritorio, tablet y celular.
+- Sin ventanas vacías ni medidores deshabilitados.
+- Cada ventana permite abrir el dashboard individual.
+- Los medidores habilitados sin comunicación permanecen visibles con su estado.
+- Mostrar consumo consolidado con indicadores de calidad y cobertura.
+
+No limitar permanentemente la arquitectura a diez medidores.
+
+## 3. DASHBOARD INDIVIDUAL
+
+La página individual deberá estar inspirada en la organización visual de un recibo de la Empresa de Acueducto y Alcantarillado de Bogotá, conservando la identidad corporativa de PYP.
+
+Referencia funcional:
+
+https://www.acueducto.com.co/wps/portal/EAB2/institucionales/mi-cuenta/facturacion/conozca-la-factura
+
+No copiar marcas, logotipos, códigos de pago, identificadores fiscales ni elementos que puedan hacer pasar la liquidación interna por una factura oficial de EAAB.
+
+El documento será identificado como:
+
+SAMEE-WATER — Liquidación individual de consumo de agua.
+
+## 4. ENCABEZADO DEL MEDIDOR
+
+Incluir:
+
+- Logo original PYP.
+- Nombre SAMEE-WATER.
+- Identificación del inmueble.
+- Apartamento o unidad.
+- Nombre del usuario, configurable.
+- Identificador interno del medidor.
+- Número de serie o identificación técnica.
+- Referencia interna de liquidación.
+- Fecha de expedición.
+- Fecha y hora inicial del período.
+- Fecha y hora final del período.
+- Número de días liquidados.
+
+## 5. INDICADORES PRINCIPALES
+
+Destacar visualmente:
+
+- Consumo del período en m³.
+- Valor total liquidado en COP.
+- Lectura anterior acumulada.
+- Lectura actual acumulada.
+- Consumo en litros.
+- Consumo promedio diario.
+- Variación porcentual frente al período anterior.
+- Calidad y cobertura de las mediciones.
+
+Las cantidades deben proceder exclusivamente de datos reales disponibles.
+
+No interpretar ausencia de datos como consumo cero.
+
+## 6. HISTÓRICO DE CONSUMOS
+
+Incluir una gráfica de barras similar funcionalmente a la comparación histórica presentada en los recibos de servicios públicos.
+
+Requisitos:
+
+- Mostrar los últimos seis períodos mensuales o los últimos tres períodos bimestrales, según configuración.
+- Resaltar el período actual.
+- Mostrar consumo en m³.
+- Comparar períodos equivalentes.
+- Informar aumentos o disminuciones de consumo.
+- Diferenciar datos directos, reconstruidos y estimados.
+- Mostrar ausencia de datos cuando corresponda.
+- Permitir consulta histórica personalizada.
+
+Incluir filtros Desde–Hasta con fecha, hora y minutos.
+
+Permitir agrupación horaria, diaria, mensual y anual únicamente cuando la resolución y cobertura de los datos sean suficientes.
+
+## 7. DETALLE DE LIQUIDACIÓN
+
+Prever una tabla con las columnas:
+
+- Concepto.
+- Cantidad.
+- Unidad.
+- Tarifa unitaria.
+- Valor total.
+
+Conceptos configurables:
+
+- Consumo de acueducto.
+- Cargo fijo de acueducto.
+- Consumo de alcantarillado.
+- Cargo fijo de alcantarillado.
+- Otros cargos autorizados.
+- Descuentos o ajustes configurados.
+
+No incluir cargos que no estén habilitados en la configuración.
+
+Mostrar al final:
+
+- Subtotal.
+- Ajustes.
+- Total liquidado en COP.
+
+No asumir que las tarifas de PYP corresponden a las tarifas oficiales de EAAB.
+
+## 8. CONFIGURACIÓN ECONÓMICA PRIVADA
+
+Mantener las tarifas reales exclusivamente en:
+
+/etc/samee-water/tarifas.yml
+
+Solamente PYP tendrá autorización para modificar las tarifas.
+
+Permitir posteriormente:
+
+- Tarifa de acueducto por m³.
+- Tarifa de alcantarillado por m³.
+- Cargos fijos independientes.
+- Otros cargos.
+- Vigencias.
+- Asignación individual por medidor.
+- Política de redondeo.
+
+Cada liquidación definitiva deberá conservar una copia inmutable de las tarifas aplicadas.
+
+No exponer el archivo YAML directamente al navegador.
+
+Diferenciar costo preliminar y liquidación definitiva.
+
+Bloquear la liquidación definitiva cuando no existan datos suficientes para determinar el consumo del período.
+
+## 9. NAVEGACIÓN INDIVIDUAL
+
+Organizar el dashboard de cada medidor en tres pestañas:
+
+### Consumo
+
+- Lectura acumulada.
+- Consumo diario, mensual y anual.
+- Histórico.
+- Comparación de períodos.
+- Filtros personalizados.
+
+### Liquidación
+
+- Presentación visual tipo recibo de agua.
+- Información del usuario.
+- Período liquidado.
+- Lecturas.
+- Histórico de consumo.
+- Detalle económico.
+- Total liquidado.
+- Generación PDF.
+- Impresión.
+- Consulta de liquidaciones anteriores.
+
+### Diagnóstico
+
+- Última recepción.
+- Estado de comunicación.
+- RSSI.
+- SNR.
+- Estado de batería cuando esté disponible.
+- Alarmas verificadas.
+- Calidad de timestamps.
+- Cobertura de datos.
+- Intervalo de transmisión.
+
+Restringir posteriormente la información técnica y administrativa según el perfil del usuario.
+
+## 10. EXPORTACIONES
+
+Prever:
+
+- Liquidación individual PDF.
+- Generación masiva de liquidaciones.
+- Archivos PDF independientes por medidor.
+- Exportación histórica Excel.
+- Exportación CSV.
+- Impresión de la liquidación.
+- Consulta de documentos anteriores.
+
+Los PDF deberán conservar la misma identidad visual de la web y ser adecuados para impresión en papel tamaño carta.
+
+Incluir una leyenda que identifique el documento como liquidación interna de consumo y no como factura oficial de EAAB.
+
+## 11. ARQUITECTURA
+
+Mantener:
+
+- SQLite para persistencia.
+- FastAPI para consultas.
+- HTML, CSS y JavaScript para visualización.
+- Recursos gráficos y librerías locales.
+- ReportLab o tecnología equivalente para PDF.
+
+Servicios independientes:
+
+- ttn-gateway.service
+- lorawan-queue.service
+- samee-water.service
+- samee-water-web.service
+
+La actualización de la interfaz web no deberá interrumpir la recepción MQTT.
+
+## 12. CRITERIOS DE ACEPTACIÓN FUTUROS
+
+Documentar las pruebas previstas para:
+
+- Visualización del logo original.
+- Dashboard con 0, 1, 2, 5 y 10 medidores habilitados.
+- Navegación independiente por medidor.
+- Cálculo de diferencias entre lecturas.
+- Períodos mensuales, bimestrales y personalizados.
+- Ausencia de mediciones.
+- Calidad insuficiente.
+- Cambios de tarifa durante un período.
+- Generación de liquidaciones.
+- Inmutabilidad de liquidaciones cerradas.
+- Correspondencia entre valores web y PDF.
+- Exportaciones.
+- Restricciones de acceso.
+- Visualización responsive.
+- Impresión tamaño carta.
+
+## 13. DOCUMENTACIÓN
+
+Actualizar:
+
+- prompt.md
+- docs/arquitectura.md
+- docs/requisitos_dashboard.md
+- docs/bitacora/bitacora_maestra.md
+
+Registrar el presente prompt íntegro en la bitácora maestra.
+
+No crear bitácoras paralelas.
+
+Incorporar la ubicación real del logo y los requisitos del dashboard individual.
+
+## 14. RESTRICCIONES
+
+- No inventar resultados.
+- No inventar tarifas.
+- No inventar datos de consumo.
+- No modificar el receptor MQTT.
+- No modificar el gateway RAK5146.
+- No modificar lorawan_queue.
+- No modificar TTN.
+- No publicar secretos ni configuraciones privadas.
+- Todo desarrollo se realiza desde el PC.
+- La Raspberry solamente descarga versiones autorizadas.
+- No realizar commit ni push hasta recibir autorización directa.
+- No iniciar todavía la implementación de las fases 03 a 11.
+
+## 15. FORMATO DE ENTREGA
+
+Presentar:
+
+1. Resumen ejecutivo.
+2. Verificación del logo original.
+3. Ruta y hash SHA-256 del recurso.
+4. Requisitos visuales actualizados.
+5. Estructura del dashboard general.
+6. Estructura del dashboard individual.
+7. Modelo de liquidación.
+8. Navegación.
+9. Criterios de aceptación futuros.
+10. Documentos modificados.
+11. Actualización de bitácora.
+12. Estado Git.
+13. Riesgos y pendientes.
+
+Detenerse después de actualizar los requisitos documentales.
+
+No implementar anticipadamente la interfaz web ni el motor de liquidación.
+
+### Evidencia inicial
+
+El administrador suministró `dashboard/img/logo_pyp.png`. `Get-FileHash -Algorithm SHA256 dashboard/img/logo_pyp.png` devolvió `15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1`; System.Drawing informó 1448 × 1086 píxeles y tamaño 1.355.270 bytes. `git status --short -- dashboard/img/logo_pyp.png` mostró `??`, archivo sin seguimiento; se conserva intacto. La URL de referencia EAAB no fue accesible desde la herramienta de consulta. Se actualizan prompt.md, docs/arquitectura.md y docs/requisitos_dashboard.md con requisitos futuros sin implementar fases 03–11. No se realizaron commit ni push.
+
+### Verificación final
+
+La primera tentativa de abrir el logo con Bitmap falló por pasar un objeto PathInfo al constructor; se corrigió utilizando `(Resolve-Path ...).Path` y `$ErrorActionPreference=Stop`. System.Drawing confirmó `PNG: True`, 1448 × 1086 y lectura del último píxel OK. SHA-256 posterior: `15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1`, idéntico al inicial. `git ls-files --error-unmatch dashboard/img/logo_pyp.png` confirmó que aún no está versionado. `git diff --check` sin errores de espacios, con aviso LF/CRLF. No se ejecutaron pruebas de implementación por ser cambios documentales; las pruebas descritas son futuras. FASE 02C sigue pendiente de evidencias reales de systemd, uplinks y reconexión.
+
+## Publicación definitiva de requisitos visuales y logo corporativo
+
+### Prompt íntegro
+
+# SAMEE-WATER — Publicación definitiva de requisitos visuales y logo corporativo
+
+## ROL
+
+Actúa como arquitecto senior de software IoT y responsable del control de versiones, documentación técnica y aseguramiento de calidad de SAMEE-WATER.
+
+## TAREA
+
+Publicar los cambios documentales correspondientes al dashboard, liquidación individual y logo corporativo original de PYP.
+
+Leer y respetar AGENTS.md, prompt.md, codexrules.md y la bitácora maestra.
+
+## 1. ARCHIVOS AUTORIZADOS
+
+Publicar exclusivamente:
+
+- prompt.md
+- docs/arquitectura.md
+- docs/requisitos_dashboard.md
+- docs/bitacora/bitacora_maestra.md
+- dashboard/img/logo_pyp.png
+
+## 2. VERIFICACIÓN DEL LOGO
+
+Ruta:
+
+dashboard/img/logo_pyp.png
+
+Formato: PNG.
+
+Dimensiones: 1448 × 1086 píxeles.
+
+SHA-256 esperado:
+
+15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1
+
+Verificar nuevamente el hash antes de publicar.
+
+Conservar el archivo original sin modificaciones.
+
+## 3. REQUISITOS APROBADOS
+
+Conservar los requisitos documentados:
+
+- Identidad corporativa PYP.
+- Ventanas dinámicas únicamente para medidores habilitados.
+- Dashboard individual por medidor.
+- Vista de liquidación inspirada en el recibo EAAB.
+- Histórico de consumos.
+- Tarifas privadas.
+- Liquidaciones individuales y masivas.
+- PDF, Excel y CSV.
+- Diseño responsive.
+- Separación entre consumo, liquidación y diagnóstico.
+
+## 4. CONTROL GIT
+
+Autorizo expresamente realizar commit y push de los archivos indicados.
+
+Rama autorizada:
+
+feature/fase02-mqtt-ttn
+
+Antes de publicar:
+
+- Ejecutar git status.
+- Revisar git diff.
+- Ejecutar git diff --check.
+- Verificar la integridad del logo.
+- Verificar ausencia de credenciales y configuraciones privadas en los archivos candidatos.
+- Agregar exclusivamente los archivos autorizados.
+
+Mensaje de commit sugerido:
+
+docs: define PYP dashboard and EAAB-inspired water consumption statement
+
+Verificar coincidencia de los hashes local y remoto después de publicar.
+
+Registrar la evidencia de publicación en la bitácora maestra y publicar su actualización documental.
+
+## 5. RESTRICCIONES
+
+- No utilizar git add indiscriminadamente.
+- No realizar force push.
+- No integrar en main.
+- No modificar código funcional.
+- No modificar la Raspberry.
+- No modificar TTN ni RAK5146.
+- No implementar todavía SQLite, API o dashboard.
+- No iniciar FASE 03.
+- No inventar resultados.
+- Mantener pendiente la aprobación definitiva de FASE 02C.
+
+## 6. FORMATO DE ENTREGA
+
+1. Archivos publicados.
+2. Hash SHA-256 del logo.
+3. Verificaciones realizadas.
+4. Hash de los commits.
+5. Hash local y remoto finales.
+6. Estado final de Git.
+7. Actualización de bitácora.
+8. Riesgos y pendientes.
+
+Finalizar después de publicar los cambios autorizados.
+
+### Verificaciones antes de publicar
+
+`git status --short --branch` mostró la rama autorizada y exclusivamente cuatro documentos modificados y el logo sin seguimiento. `git diff` y `git diff --check` se revisaron; este último terminó sin errores, con aviso LF/CRLF. `Get-FileHash -Algorithm SHA256 dashboard/img/logo_pyp.png` confirmó 15038971C06A40E3A6A5714C3E07BEADE298C48D777E14C81A154DFE75A839C1. System.Drawing confirmó PNG, 1448 × 1086 y lectura del último píxel. Búsqueda en los cuatro documentos de patrones de tokens TTN y GitHub, claves privadas y asignaciones de credenciales: cero coincidencias; esta búsqueda no garantiza detectar todos los secretos posibles. `git check-ignore -v .env config/tarifas.yml captures/test.jsonl` confirmó exclusiones. No se ejecutaron pruebas de software por tratarse de documentación e imagen sin cambios funcionales. FASE 02C permanece pendiente de evidencia de systemd, uplinks y reconexión.

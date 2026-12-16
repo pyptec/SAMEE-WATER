@@ -30,3 +30,9 @@ Rol, tarea, alcance, criterios de aceptación, plan, archivos, comandos ejecutad
 ## Requisitos permanentes de tarifas privadas
 
 Las tarifas reales se administrarán exclusivamente mediante YAML privado fuera de Git; ubicación propuesta de producción: `/etc/samee-water/tarifas.yml`. Solo PYP tendrá autorización de escritura y el servicio de liquidación tendrá permisos restringidos de lectura; los clientes no podrán modificarlas. Cada medidor tendrá asignación independiente y cada tarifa fechas de vigencia. Cada liquidación conservará una copia inmutable de las tarifas aplicadas. No emitir liquidaciones definitivas si faltan tarifas o lecturas suficientes; la ausencia de datos nunca equivale a consumo cero. Estos son requisitos, aún no implementados.
+
+## Requisitos futuros de dashboard y liquidación individual
+
+El recurso corporativo suministrado es `dashboard/img/logo_pyp.png`; conservar su archivo y proporciones y utilizarlo localmente en la web, inicio de sesión, reportes y PDF. El dashboard general mostrará solo medidores habilitados y consumo consolidado con calidad y cobertura; diez es una capacidad inicial, no límite arquitectónico permanente.
+
+El dashboard individual tendrá pestañas Consumo, Liquidación y Diagnóstico. La liquidación interna de consumo de agua, inspirada funcionalmente en la organización de un recibo de servicios, usará identidad PYP y no se presentará como factura oficial EAAB. Incluirá lecturas, períodos, histórico, calidad, conceptos habilitados y totales; no inventar datos ni tarifas. El detalle, criterios de aceptación, controles de vigencia, privacidad y exportaciones constan en `docs/requisitos_dashboard.md`. Son requisitos futuros, sin implementación en esta actualización.
