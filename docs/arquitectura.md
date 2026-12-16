@@ -1,0 +1,25 @@
+# Arquitectura inicial
+
+## Alcance y flujo previsto
+
+Hasta diez medidores configurables inicialmente, cada uno identificado por DevEUI normalizado, con usuario, ubicación, serial, tarifas vigentes y alarmas independientes. La meta es un histórico consultable desde/hasta y liquidaciones individuales; no se implementan en fase 00.
+
+Flujo previsto: medidor → gateway RAK existente → TTN → MQTT TLS → ingesta → normalización/validación y decoder versionado → SQLite → API → dashboard, liquidación y reportes. TTN es necesario para la recepción inicial; QoS 0 no garantiza recuperar mensajes perdidos. Normalizar tanto ApplicationUp directo como el evento de consola envuelto en `data`. No se cambia RAK, TTN ni su formatter.
+
+## Componentes
+
+`config` gestionará configuración; `decoders` interpretación; `ingestion` recepción; `storage` persistencia; `api` acceso; `billing` liquidación; `reports` documentos y exportación. `dashboard` y `systemd` se reservan para interfaces y despliegue. Las carpetas son marcadores, no servicios operativos. Se proponen FastAPI, SQLite WAL, Chart.js y ReportLab; dependencias y versiones se evaluarán en sus fases.
+
+## Modelo lógico propuesto
+
+Medidor (DevEUI único y datos configurables); dispositivo/sesión y contador; evento raw inmutable (payload, timestamps, metadatos y versión de decoder); lectura (litros enteros, origen y calidad); alarma; tarifa y cargos con vigencia; liquidación con snapshots de fronteras y tarifas, estado y auditoría. Cada lectura, alarma y liquidación pertenece a un medidor. Períodos [inicio, fin), tiempos UTC y presentación America/Bogota. La selección de fronteras y tratamiento de reinicios requieren diseño y pruebas.
+
+## Calidad y seguridad
+
+Conservar el raw; validar y poner en cuarentena eventos desconocidos sin asignarlos a clientes. Deduplificar por DevEUI, sesión y contador, detectando conflictos sin sobrescritura silenciosa. No reconstruir deltas hasta validar intervalo, orden y semántica. Datos ausentes no equivalen a cero; bloquear emisión definitiva con fronteras insuficientes o reloj no confiable. El fixture suministrado muestra un único caso y no valida el decoder; el reloj de gateway observado requiere revisión. Tarifas reales y política de redondeo Decimal quedan pendientes; documentos internos no son facturas oficiales ni tributarias por defecto.
+
+Secretos por entorno, fuera de Git; no registrar datos sensibles innecesarios. Autenticación y permisos antes de exposición en red. SQLite con transacciones, migraciones, índices y WAL; respaldos consistentes mediante API de backup de SQLite o procedimiento validado, no copia directa de una base activa. Pruebas offline con fixtures reales separados de sintéticos.
+
+## Compatibilidad y decisiones pendientes
+
+El esqueleto usa biblioteca estándar compatible con Python 3.10 y 3.12; 3.11 es el objetivo de despliegue y debe verificarse en Raspberry Pi OS ARM. Las futuras versiones de dependencias deben probarse en ambas plataformas antes de fijarlas; la compatibilidad de este esqueleto no demuestra la de toda la arquitectura. Pendientes: semántica de payload y alarmas, relojes, límites de sesión para deduplicación, fronteras, tarifas, permisos y ensayo de restauración.

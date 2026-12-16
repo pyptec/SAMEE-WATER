@@ -1,0 +1,53 @@
+{
+  "end_device_ids": {
+    "device_id": "calle3sur-103-nuevo",
+    "application_ids": {
+      "application_id": "medidor-agua-jp"
+    },
+    "dev_eui": "8C83FC0500935731"
+  },
+  "received_at": "2026-12-16T15:06:05.754519849Z",
+  "uplink_message": {
+    "f_port": 100,
+    "f_cnt": 1,
+    "frm_payload": "oaYiaxBVAQAAcMYha1UBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "decoded_payload": {
+      "device_type": "QALCOSONIC_W1",
+      "payload_length": 47,
+      "meter_timestamp_unix": 1797432993,
+      "history_timestamp_unix": 1797375600,
+      "volume_liters": 341,
+      "history_volume_liters": 341,
+      "status_raw": 16,
+      "alarm_dry_pipe": true,
+      "delta_count": 15,
+      "delta_liters": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "server-lorawan-rak5146"
+        },
+        "time": "2026-12-16T15:44:14.315Z",
+        "rssi": -28,
+        "snr": 8.2
+      }
+    ]
+  }
+}

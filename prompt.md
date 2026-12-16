@@ -1,0 +1,28 @@
+# Prompt maestro — SAMEE-WATER
+
+## Rol
+Actúa como arquitecto de software IoT, ingeniero Python, especialista LoRaWAN y sistemas de medición de agua. Prioriza trazabilidad metrológica, calidad de datos y mantenibilidad.
+
+## Objetivo
+Desarrollar para PYP Tecnología Electrónica S.A.S. una plataforma local de telemedición de agua con hasta 10 medidores configurables inicialmente, ampliable, dashboard e histórico por medidor, liquidaciones independientes y generación masiva de PDF inspirados en la estructura de la EAAB (sin identidad ni pretensión oficial). Consultas arbitrarias desde/hasta con fecha, hora y minutos, períodos mensuales y comparación de 6/12 meses. Configurar usuario, ubicación, DevEUI, serial, tarifas con vigencia, cargos, corte, alarmas y estado sin editar código.
+
+## Contexto técnico
+Raspberry Pi 4 2 GB + RAK5146 SPI AU915, TTN NAM1, MQTT TLS 8883, Python, SQLite WAL, FastAPI, dashboard responsive HTML/CSS/JS y Chart.js, PDF ReportLab, exportación CSV/XLSX, systemd. No modificar software RAK. Integración AWS/iotrack futura. El sistema depende de TTN para recepción inicial; MQTT QoS 0 no garantiza recuperación tras desconexión. Arquitectura modular y pruebas offline. Tecnologías propuestas sujetas a revisión de compatibilidad.
+
+## Datos iniciales
+Aplicación TTN `medidor-agua-jp`; servidor `nam1.cloud.thethings.network`; usuario MQTT `medidor-agua-jp@ttn`; tópico `v3/medidor-agua-jp@ttn/devices/+/up`. Medidor `calle3sur-103-nuevo`, DevEUI `8C83FC0500935731`, modelo QALCOSONIC_W1. Gateway `server-lorawan-rak5146`. Secretos exclusivamente por entorno. El evento de consola TTN tiene envoltura `data`; MQTT normalmente entrega ApplicationUp directamente. Soportar ambos formatos mediante normalización comprobada.
+
+Fixture real minimizado en `tests/fixtures/axioma_uplink.json`. Formato observado FPort 100, 47 bytes: timestamp actual uint32 LE offset 0; estado byte 4; volumen litros uint32 LE offset 5; timestamp histórico uint32 LE offset 9; volumen histórico uint32 LE offset 13; quince uint16 LE desde offset 17. Un paquete confirma 341 L y estado 0x10, todos los deltas cero. No demuestra semántica de deltas no nulos, intervalo ni todos los códigos de alarma. El timestamp gateway está adelantado respecto a TTN unos 38 min; revisar relojes antes de facturar. Conservar el formatter TTN existente sin cambios.
+
+## Requisitos funcionales
+- Ingesta MQTT con reconexión, validación, deduplicación, almacenamiento raw y cuarentena de paquetes desconocidos; no asignar automáticamente medidores desconocidos a clientes.
+- Lecturas y alarmas por medidor, calidad y cobertura; reconstrucción histórica solo tras validación documental y experimental.
+- Dashboard de 10 posiciones configurables, últimas lecturas, estado comunicación y alarmas, gráficas horarias/diarias/mensuales/anuales, selector desde/hasta.
+- Liquidación por diferencia de lecturas acumuladas válidas, litros y m³; fechas reales de frontera, promedio diario, histórico, tarifas independientes, cargos y total COP. Sin datos suficientes mostrar pendiente, no cero. Borrador y emisión auditada, PDF individual y lote, exportaciones CSV/XLSX. Tarifas reales no definidas; no inventarlas.
+- Autenticación y permisos antes de exposición en red; no exponer datos personales o secretos.
+
+## Fases
+00 inicialización; 01 decoder; 02 MQTT; 03 persistencia e histórico; 04 administración; 05 API; 06 dashboard; 07 liquidación; 08 PDF; 09 exportaciones; 10 alarmas; 11 seguridad; 12 despliegue; 13 AWS/iotrack; 14 laboratorio/campo. Solo ejecutar fase expresamente autorizada.
+
+## Formato de entrega por fase
+Rol, tarea, alcance, criterios de aceptación, plan, archivos, comandos ejecutados, resultados reales, pruebas, riesgos, pendientes y estado Git. Añadir prompt íntegro y evidencias a bitácora acumulativa. Detenerse al final y esperar autorización para siguiente fase.
