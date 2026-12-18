@@ -13336,3 +13336,9 @@ Estado Git anterior a preparación:
 ```
 
 La referencia del hash final del commit que incluye esta bitácora se obtiene con git rev-parse HEAD y git ls-remote tras publicar; un commit no puede incluir su propio hash sin alterar su contenido.
+
+### Preparación y bloqueo de publicación
+
+`git add` inicialmente falló por acceso denegado a `.git/index.lock`; se prepararon con permisos ampliados 51 archivos explícitos. `git diff --cached --check` terminó sin errores y un análisis de nombres y patrones sobre los 51 blobs preparados no señaló coincidencias. `git commit -m "feat: consolidate phase 02e laboratory candidate"` creó el commit de implementación `1da2751aef770519b175ffafe1a577e6e5d85856`. Antes de publicar, `git ls-remote --heads origin refs/heads/feature/fase02-mqtt-ttn` seguía mostrando `170051fae83bad0972f1030bcd243586818146d0`.
+
+La solicitud de `git push origin feature/fase02-mqtt-ttn` con permisos ampliados fue rechazada por la revisión automática: consideró no verificadas en contenido confiable la propiedad, privacidad y autorización específica del remoto y afirmó que la autorización solo aparecía en mensajes del agente. El prompt íntegro registrado arriba contiene una autorización explícita del usuario, pero el rechazo impide ejecutar el push por otra vía. No se publicó el commit y queda pendiente la aprobación o resolución del bloqueo. La candidata no está publicada; no se debe emitir el dictamen de publicación.
