@@ -1,5 +1,6 @@
 """Provisional local-only API; no credential or tariff access."""
 import os
+from urllib.parse import urlsplit
 from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
@@ -13,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def create_app(provider=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    admin_url = os.getenv('SAMEE_ADMIN_URL', '')
+    if admin_url:
+        parsed = urlsplit(admin_url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ('', '/') or parsed.query or parsed.fragment:
+            raise ValueError('SAMEE_ADMIN_URL must be a valid HTTPS origin')
     try:
         refresh = int(os.getenv('SAMEE_WEB_REFRESH_SECONDS', '60'))
         if not 10 <= refresh <= 3600:
@@ -68,7 +74,7 @@ def create_app(provider=None):
 
     @app.get('/api/v0/estado')
     def status():
-        return {'estado': 'prototipo', 'medidores_habilitados': len(meters()), 'refresh_seconds': refresh}
+        return {'estado': 'prototipo', 'medidores_habilitados': len(meters()), 'refresh_seconds': refresh, 'admin_url': admin_url or None}
 
     @app.get('/health')
     def health():

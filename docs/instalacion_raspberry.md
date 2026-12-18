@@ -277,3 +277,6 @@ ss -lun | grep ':1700'
 ```
 
 No borrar YAML, claves, unidades, capturas ni bases de datos automáticamente. La prueba posterior de reconexión debe afectar solo el socket del propio receptor y demostrar un nuevo SUBACK; hasta entonces la reconexión real permanece pendiente.
+# Continuación 02E
+
+La candidata 02E aún no está aprobada para instalación. Consultar `fase02e_personalizacion_diagnostico.md` y `fase02d_web.md`; preservar las configuraciones, credenciales y capturas existentes. No ejecutar despliegues sin autorización.

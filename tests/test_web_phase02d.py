@@ -40,7 +40,7 @@ class WebTests(unittest.TestCase):
         path=self.root/'uplinks.jsonl'; line=json.dumps(record)+'\n'
         path.write_text('not-json\n'+line+line+'{',encoding='utf-8')
         result=self.client.get('/api/v0/medidores/meter-0').json()
-        self.assertEqual((result['volume_liters'],result['status']),(341,'atrasada'))
+        self.assertEqual((result['volume_liters'],result['status']),(341,'recibida'))
         self.assertEqual(len(self.client.get('/api/v0/medidores').json()['medidores']),1)
     def test_filter_validation(self):
         url='/api/v0/medidores/meter-0/lecturas'

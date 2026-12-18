@@ -1,0 +1,10 @@
+# Ejemplo sin datos privados; copiar fuera de Git solo cuando se confirme cada valor.
+meters:
+  medidor_ejemplo:
+    expected_interval_seconds: 28800
+    late_factor: 1.5
+    missing_factor: 3
+    low_battery_percent: 20
+    rssi_min_dbm: -120
+    snr_min_db: -10
+    operational_alarms_enabled: true

@@ -1,0 +1,11 @@
+# Plantilla pública sin credenciales. El receptor actual aún no lee este archivo.
+lorawan:
+  provider: ttn
+  providers:
+    ttn:
+      config_file: /etc/samee-water/mqtt.yml
+    aws:
+      region: us-east-1
+      config_file: /etc/samee-water/aws.yml
+    chirpstack:
+      config_file: /etc/samee-water/chirpstack.yml

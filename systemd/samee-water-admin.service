@@ -1,0 +1,24 @@
+[Unit]
+Description=SAMEE-WATER administrative HTTPS service
+After=network.target
+
+[Service]
+Type=simple
+User=samee-admin
+Group=samee-admin
+SupplementaryGroups=samee-web samee-registry
+WorkingDirectory=/home/pi/SAMEE-WATER
+Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
+ExecStart=/home/pi/SAMEE-WATER/.venv-web/bin/uvicorn samee_water.web.admin_app:application --factory --host 127.0.0.1 --port 8443 --workers 1 --ssl-certfile /etc/samee-water-admin/tls.crt --ssl-keyfile /etc/samee-water-admin/tls.key
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/samee-water-admin
+InaccessiblePaths=-/etc/samee-water -/var/lib/samee-water/captures -/home/pi/lorawan_queue -/opt/ttn-gateway
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

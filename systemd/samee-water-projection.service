@@ -5,6 +5,7 @@ Description=SAMEE-WATER minimal read-only projection
 Type=oneshot
 User=pi
 Group=samee-web
+SupplementaryGroups=pi samee-registry
 WorkingDirectory=/home/pi/SAMEE-WATER
 Environment=PYTHONPATH=/home/pi/SAMEE-WATER/src
 ExecStart=/home/pi/SAMEE-WATER/.venv-web/bin/python -m samee_water.web.projection

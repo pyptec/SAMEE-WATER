@@ -16,7 +16,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-InaccessiblePaths=-/etc/samee-water -/var/lib/samee-water/captures
+InaccessiblePaths=-/etc/samee-water -/var/lib/samee-water/captures -/var/lib/samee-water-admin
 StandardOutput=journal
 StandardError=journal
 

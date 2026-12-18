@@ -4,7 +4,7 @@ La proyección es un proceso oneshot separado del receptor: se ejecuta como `pi:
 
 Las capturas se crean 0600 y se rotan por os.replace; una ACL predeterminada no garantiza lectura y no se altera el receptor. La proyección contiene nombres e identificadores de medidor y es información privada, no pública. No exponer Internet ni LAN sin autenticación y control de acceso. Para el acceso LAN se requerirán autenticación, autorización y controles de red, un bind explícito a la interfaz privada en un drop-in revisado y aprobación del administrador; no se configuran aquí cortafuegos ni red.
 
-La app no reconstruye consumos ni liquida tarifas. La vista histórica es vacía. El umbral visual de 24 h es provisional. El lector tiene una ventana acotada; no equivale a una base histórica. La configuración actual admite hasta diez medidores. `SAMEE_WEB_REFRESH_SECONDS` admite 10–3600 y por defecto 60; no implica cambio del temporizador de proyección ni frecuencia del medidor.
+La app no reconstruye consumos ni liquida tarifas. La vista histórica es vacía. Sin intervalo confirmado solo se indica recepción registrada, sin inferir retraso. El lector tiene una ventana acotada; no equivale a una base histórica. La configuración actual admite hasta diez medidores. `SAMEE_WEB_REFRESH_SECONDS` admite 10–3600 y por defecto 60; no implica cambio del temporizador de proyección ni frecuencia del medidor. La continuación parcial de 02E y sus limitaciones se documentan en `fase02e_personalizacion_diagnostico.md`.
 
 ## PC con configuración sintética
 

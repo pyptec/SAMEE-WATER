@@ -199,8 +199,12 @@ class MQTTTests(unittest.TestCase):
         with patch.object(sys,'argv',['receiver','--mqtt','file','--meters','file','--duration-seconds','0.025','--status-interval-seconds','0.005']), \
              patch.object(cli,'load_config',return_value=self.config), patch.object(cli,'load_meters',return_value=[]), \
              patch.object(cli,'JsonlSink'), patch.object(cli,'Receiver',return_value=receiver), patch('builtins.print'), \
+             patch.object(cli.time, 'monotonic', side_effect=[0, 0, 0.005, 0.005, 0.03]), \
+             patch.object(cli.threading, 'Event') as event, \
              patch.dict(os.environ, {'TTN_API_KEY':'test-only-secret'}), \
              self.assertLogs(level='INFO') as logs:
+            event.return_value.is_set.return_value = False
+            event.return_value.wait.return_value = False
             cli.main()
         self.assertTrue(any('Resumen MQTT' in line for line in logs.output))
         receiver.stop.assert_called_once()
